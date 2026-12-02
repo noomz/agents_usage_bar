@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// SwiftUI root view for the first-run Welcome window.
@@ -22,9 +23,10 @@ struct WelcomeRootView: View {
         VStack(spacing: 0) {
             // Header
             VStack(spacing: 8) {
-                Image(systemName: "chart.bar.doc.horizontal")
-                    .font(.system(size: 48))
-                    .foregroundStyle(Color.accentColor)
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable()
+                    .frame(width: 60, height: 60)
+                    .accessibilityHidden(true)
                     .padding(.top, 24)
 
                 Text("Welcome to Agents Usage Bar")

@@ -91,8 +91,8 @@ struct AgentsUsageBarApp: App {
             // red >= 0.95). `@Observable` re-renders this label automatically when
             // `dependencies.store.maxQuotaFraction` changes. Snap transition (no animation)
             // is acceptable per RESEARCH §H.3.
-            Image(systemName: "chart.bar.doc.horizontal")
-                .symbolRenderingMode(.hierarchical)
+            Image(.menuBarMark)
+                .renderingMode(.template)
                 .foregroundStyle(dependencies.store.menuBarTint)
                 .accessibilityLabel("Agents Usage Bar")
         }

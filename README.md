@@ -47,7 +47,7 @@ Releases are currently **not notarized** by Apple: the project isn't enrolled in
 1. Download the latest `AgentsUsageBar-<version>.dmg` from the [GitHub Releases page](https://github.com/noomz/agents_usage_bar/releases).
 2. Open the DMG and drag **AgentsUsageBar** into `/Applications`.
 3. Launch it. macOS blocks it the first time ("Not Opened" / "cannot be opened"). Click **Done**, not Move to Trash. Then open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. You only need to do this once. Alternatively, run `xattr -dr com.apple.quarantine /Applications/AgentsUsageBar.app`.
-4. The menu bar icon (`chart.bar.doc.horizontal`) appears in the top-right of the screen. Click it for the per-provider popover. On first launch, a Welcome window lists which providers were detected and what is still missing.
+4. Click the gauge icon in the menu bar to see usage by provider. On first launch, the Welcome window shows which providers the app detected and which still need setup.
 
 After that, updates should arrive through **Sparkle**: when a new EdDSA-signed release is published, the app offers to install it the next time it checks the appcast. (v0.1.18 is the first ad-hoc build that launches, so an update from one ad-hoc build to the next has not been tested yet.) The Sparkle public key is pinned in `Info.plist`; see [`docs/entitlements.md`](docs/entitlements.md) for the trust model.
 
@@ -83,7 +83,7 @@ This promise is enforced by a deliberately minimal entitlement posture: the app 
 1. Open `AgentsUsageBar.xcodeproj` in Xcode.
 2. Set the `OPENROUTER_API_KEY` environment variable for the scheme:
    Product → Scheme → Edit Scheme → Run → Arguments → Environment Variables → add `OPENROUTER_API_KEY = <your-openrouter-key>`
-3. Press ⌘R to build and run. The menu bar icon (`chart.bar.doc.horizontal`) appears in the top-right of the screen.
+3. Press ⌘R to build and run. The gauge icon appears in the menu bar.
 4. Click the icon. The popover shows one row per detected provider — USD spent today, tokens, balance, quota bar, and reset time.
 
 If `OPENROUTER_API_KEY` is not set, the app still launches and shows an "OpenRouter — not configured" placeholder row.

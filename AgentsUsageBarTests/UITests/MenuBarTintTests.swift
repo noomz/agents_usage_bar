@@ -4,8 +4,8 @@ import Foundation
 /// Plan 02.07 — UI-09 source-grep contract tests for the menu bar tint wiring.
 ///
 /// Verifies (a) `AgentsUsageBarApp.swift` consumes `dependencies.store.menuBarTint`
-/// at the `MenuBarExtra` label site with `.symbolRenderingMode(.hierarchical)`
-/// (Pitfall 9), and (b) `AggregateStore.swift` exposes the `menuBarTint` and
+/// at the `MenuBarExtra` label site with a template image, and (b)
+/// `AggregateStore.swift` exposes the `menuBarTint` and
 /// `maxQuotaFraction` computed properties publicly so the App tier can read them.
 ///
 /// Mirrors the Phase 1 W7 source-grep pattern (#filePath-relative repo-root walk).
@@ -30,8 +30,10 @@ struct MenuBarTintTests {
         let source = try readSource("AgentsUsageBar/App/AgentsUsageBarApp.swift")
         #expect(source.contains("dependencies.store.menuBarTint"),
                 "AgentsUsageBarApp.swift must bind .foregroundStyle to dependencies.store.menuBarTint")
-        #expect(source.contains("symbolRenderingMode(.hierarchical)"),
-                "AgentsUsageBarApp.swift must use .symbolRenderingMode(.hierarchical) for the menu bar icon (Pitfall 9)")
+        #expect(source.contains("Image(.menuBarMark)"),
+                "AgentsUsageBarApp.swift must use the custom menu bar mark")
+        #expect(source.contains("renderingMode(.template)"),
+                "The menu bar mark must render as a template for quota tinting")
     }
 
     @Test("AggregateStore.swift exposes public var menuBarTint (UI-09)")

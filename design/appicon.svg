@@ -1,66 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3B82F6"/>
-      <stop offset="0.55" stop-color="#4F46E5"/>
-      <stop offset="1" stop-color="#4338CA"/>
+    <linearGradient id="tile" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop stop-color="#253B4F"/>
+      <stop offset=".52" stop-color="#162536"/>
+      <stop offset="1" stop-color="#101929"/>
     </linearGradient>
-    <linearGradient id="topshine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
-      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+    <radialGradient id="tile-light" cx="41%" cy="20%" r="75%">
+      <stop stop-color="#527592" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#527592" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="10%" y1="0%" x2="65%" y2="100%">
+      <stop stop-color="#B1C6DA" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#263749" stop-opacity=".5"/>
     </linearGradient>
-    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#E6ECFF"/>
+    <linearGradient id="shell" x1="18%" y1="0%" x2="77%" y2="100%">
+      <stop stop-color="#FBFFFF"/>
+      <stop offset=".32" stop-color="#CEDDE9"/>
+      <stop offset=".7" stop-color="#94AEBE"/>
+      <stop offset="1" stop-color="#D3E3EB"/>
     </linearGradient>
-    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#D7E1FF"/>
+    <linearGradient id="shell-edge" x2="0%" y2="100%">
+      <stop stop-color="#A4BCCC"/>
+      <stop offset="1" stop-color="#496479"/>
     </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="18" stdDeviation="26" flood-color="#10173A" flood-opacity="0.32"/>
+    <linearGradient id="glass" x1="22%" y1="0%" x2="69%" y2="100%">
+      <stop stop-color="#243F4A"/>
+      <stop offset=".45" stop-color="#10242F"/>
+      <stop offset="1" stop-color="#101F2E"/>
+    </linearGradient>
+    <linearGradient id="glass-reflection" x1="0%" y1="0%" x2="75%" y2="100%">
+      <stop stop-color="#C9EBF6" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#C9EBF6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="eyes" x2="0%" y2="100%">
+      <stop stop-color="#E9FFF9"/>
+      <stop offset="1" stop-color="#7FDDD0"/>
+    </linearGradient>
+    <filter id="tile-shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feGaussianBlur stdDeviation="14"/>
     </filter>
+    <filter id="body-shadow" x="-22%" y="-22%" width="144%" height="152%">
+      <feGaussianBlur stdDeviation=".76"/>
+    </filter>
+    <path id="body" d="M12 2.35c5.28 0 9.3 3.7 9.66 8.72h.35c.93 0 1.49.64 1.49 1.45v3.4c0 .78-.65 1.42-1.44 1.42h-.56c-.7 2.54-2.48 4.1-5.18 4.1H7.68c-2.7 0-4.48-1.56-5.18-4.1h-.56c-.79 0-1.44-.64-1.44-1.42v-3.4c0-.81.56-1.45 1.49-1.45h.35C2.7 6.05 6.72 2.35 12 2.35Z"/>
+    <path id="visor" d="M12 3.65c4.76 0 8.39 3.49 8.39 8.39v3.25c0 3.08-1.78 4.89-4.71 4.89H8.32c-2.93 0-4.71-1.81-4.71-4.89v-3.25c0-4.9 3.63-8.39 8.39-8.39Z"/>
+    <clipPath id="visor-clip">
+      <use href="#visor"/>
+    </clipPath>
   </defs>
 
-  <!-- macOS squircle plate -->
-  <g filter="url(#shadow)">
-    <rect x="100" y="92" width="824" height="824" rx="188" fill="url(#bg)"/>
+  <rect x="96" y="111" width="832" height="832" rx="195" fill="#081019" opacity=".38" filter="url(#tile-shadow)"/>
+  <rect x="96" y="91" width="832" height="832" rx="195" fill="url(#tile)"/>
+  <rect x="96" y="91" width="832" height="832" rx="195" fill="url(#tile-light)"/>
+  <rect x="98" y="93" width="828" height="828" rx="193" fill="none" stroke="url(#rim)" stroke-width="4"/>
+
+  <g transform="translate(176 156) scale(28)">
+    <use href="#body" transform="translate(0 .96)" fill="#050C16" opacity=".65" filter="url(#body-shadow)"/>
+    <use href="#body" transform="translate(0 .51)" fill="url(#shell-edge)"/>
+    <use href="#body" fill="url(#shell)" stroke="#DDEDF1" stroke-width=".06"/>
+
+    <use href="#visor" fill="url(#glass)" stroke="#7E98A9" stroke-width=".17"/>
+    <g clip-path="url(#visor-clip)">
+      <path d="M2 2h19v3.1C17 9.1 9 12.6 2 13Z" fill="url(#glass-reflection)"/>
+      <path d="M5.75 13.1h12.5" stroke="#6A9CAE" stroke-opacity=".23" stroke-width=".07"/>
+    </g>
+
+    <g fill="none" stroke-width="1.08" stroke-linecap="round">
+      <path d="M5.95 11.64a6.05 6.05 0 0 1 1.06-3.43" stroke="#46C9C5"/>
+      <path d="M8.01 7.08a6.05 6.05 0 0 1 3.27-1.45" stroke="#70E6D2"/>
+      <path d="M12.72 5.63a6.05 6.05 0 0 1 3.27 1.45" stroke="#B8F8D3"/>
+      <path d="M16.99 8.21a6.05 6.05 0 0 1 1.06 3.43" stroke="#385967"/>
+    </g>
+    <path d="M11.28 11.31l3.56-3.16c.34-.3.79.07.56.46l-2.59 3.64a.89.89 0 1 1-1.53-.94Z" fill="#E1FFF0"/>
+
+    <g fill="url(#eyes)">
+      <rect x="7.74" y="14.27" width="2.42" height="3.68" rx="1.21"/>
+      <rect x="13.84" y="14.27" width="2.42" height="3.68" rx="1.21"/>
+    </g>
   </g>
-  <rect x="100" y="92" width="824" height="824" rx="188" fill="url(#topshine)"/>
-
-  <!-- Antennae -->
-  <g stroke="#FFFFFF" stroke-width="14" stroke-linecap="round">
-    <line x1="426" y1="300" x2="426" y2="244"/>
-    <line x1="598" y1="300" x2="598" y2="244"/>
-  </g>
-  <circle cx="426" cy="232" r="22" fill="#67E8F9"/>
-  <circle cx="598" cy="232" r="22" fill="#67E8F9"/>
-
-  <!-- Robot head -->
-  <rect x="312" y="298" width="400" height="286" rx="78" fill="url(#head)"/>
-  <!-- ear blocks -->
-  <rect x="286" y="372" width="34" height="120" rx="16" fill="#C7D2FE"/>
-  <rect x="704" y="372" width="34" height="120" rx="16" fill="#C7D2FE"/>
-
-  <!-- Eyes -->
-  <circle cx="420" cy="418" r="46" fill="#4F46E5"/>
-  <circle cx="604" cy="418" r="46" fill="#4F46E5"/>
-  <circle cx="434" cy="404" r="15" fill="#A5B4FC"/>
-  <circle cx="618" cy="404" r="15" fill="#A5B4FC"/>
-
-  <!-- Smile -->
-  <path d="M442 500 Q512 552 582 500" stroke="#6366F1" stroke-width="22" stroke-linecap="round" fill="none"/>
-
-  <!-- Bar chart below -->
-  <g fill="url(#bar)">
-    <rect x="330" y="742" width="50" height="74"  rx="14"/>
-    <rect x="402" y="704" width="50" height="112" rx="14"/>
-    <rect x="474" y="660" width="50" height="156" rx="14"/>
-    <rect x="546" y="616" width="50" height="200" rx="14"/>
-    <rect x="618" y="600" width="50" height="216" rx="14"/>
-  </g>
-  <!-- coin accent on tallest bar -->
-  <circle cx="643" cy="566" r="40" fill="#FCD34D"/>
-  <text x="643" y="582" font-family="Helvetica, Arial, sans-serif" font-size="50" font-weight="700" fill="#92651A" text-anchor="middle">$</text>
 </svg>

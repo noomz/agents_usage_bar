@@ -53,7 +53,7 @@ struct AgentsUsageBarSkeletonTests {
 // MANUAL CHECK (Plan 01.01 deliverable, exercised by developer once after Task 3):
 //   1. Run `xcodebuild build -scheme AgentsUsageBar -configuration Debug`.
 //   2. `open` the resulting `.app` from `TARGET_BUILD_DIR`.
-//   3. Confirm: menu bar icon `chart.bar.doc.horizontal` visible, no Dock icon, no Cmd-Tab entry.
+//   3. Confirm: the gauge icon is visible in the menu bar, with no Dock icon or Cmd-Tab entry.
 //   4. Click icon: 360pt popover opens with one row "OpenRouter — Not configured" and a Quit footer.
 //   5. Click Quit (or Cmd-Q): app terminates cleanly.
 // The full multi-display / post-sleep / Stage Manager matrix is the Plan 01.08 verification gate.
