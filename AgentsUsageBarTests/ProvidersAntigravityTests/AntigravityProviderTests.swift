@@ -31,6 +31,15 @@ final class AntigravityProviderTests: XCTestCase {
         XCTAssertNil(result.quota)
     }
 
+    func testKeychainLoginCountsWithoutTokenFile() async throws {
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/usage.json")
+        var cli = try fakeCLI(#"exec /bin/cat "$HOME/usage.json""#, signedIn: false)
+        cli.keychainLogin = { true }
+        try FileManager.default.copyItem(at: fixture, to: cli.home.appendingPathComponent("usage.json"))
+        let result = try await AntigravityProvider(cli: cli).fetch(now: .now)
+        XCTAssertEqual(result.quotaWindows?.count, 4)
+    }
+
     func testInvalidQuotaIsAnErrorRatherThanUnlimited() async throws {
         let cli = try fakeCLI(#"printf '%s' '{"status":"SUCCESS","response":"No usage available"}'"#)
         do {
@@ -65,6 +74,8 @@ final class AntigravityProviderTests: XCTestCase {
         let executable = home.appendingPathComponent("agy")
         try ("#!/bin/sh\n" + script + "\n").write(to: executable, atomically: true, encoding: .utf8)
         try fs.setAttributes([.posixPermissions: 0o700], ofItemAtPath: executable.path)
-        return AntigravityCLI(executable: executable, home: home)
+        var cli = AntigravityCLI(executable: executable, home: home)
+        cli.keychainLogin = { false }
+        return cli
     }
 }
