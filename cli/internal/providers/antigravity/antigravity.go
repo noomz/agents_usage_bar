@@ -25,6 +25,7 @@ func Build(env provider.Env) provider.Provider {
 	if !filepath.IsAbs(home) || env.Getenv == nil {
 		return nil
 	}
+	keychainLogin := func() bool { return env.KeychainItem != nil && env.KeychainItem("gemini", "antigravity") }
 	dirs := append(filepath.SplitList(env.Getenv("PATH")), filepath.Join(home, ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin")
 	for _, dir := range dirs {
 		if !filepath.IsAbs(dir) {
@@ -41,14 +42,10 @@ func Build(env provider.Env) provider.Provider {
 }
 
 // agy before 1.5 kept its OAuth token in a file; newer releases keep it in the
-// login Keychain. Only the item's attributes are queried, so no access prompt.
+// login Keychain; Env.KeychainItem checks the item exists without reading the secret.
 func (p *Provider) hasLogin() bool {
 	info, err := os.Stat(filepath.Join(p.home, ".gemini", "antigravity-cli", "antigravity-oauth-token"))
 	return (err == nil && info.Mode().IsRegular()) || p.keychainLogin()
-}
-
-func keychainLogin() bool {
-	return exec.Command("/usr/bin/security", "find-generic-password", "-s", "gemini", "-a", "antigravity").Run() == nil
 }
 
 func (*Provider) ID() domain.ProviderID { return domain.Antigravity }

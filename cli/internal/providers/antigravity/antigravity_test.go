@@ -127,6 +127,5 @@ func fakeCLI(t *testing.T, script string) *Provider {
 	if p == nil {
 		t.Fatal("didn't discover agy on PATH")
 	}
-	p.(*Provider).keychainLogin = func() bool { return false }
 	return p.(*Provider)
 }

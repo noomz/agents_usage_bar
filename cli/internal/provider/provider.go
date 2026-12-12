@@ -74,6 +74,8 @@ type Env struct {
 	Processes ProcessCatalog
 	// Keychain reads a generic-password item by service, nil where no Keychain exists.
 	Keychain func(service string) ([]byte, error)
+	// KeychainItem reports whether a generic-password item exists, nil where no Keychain exists.
+	KeychainItem func(service, account string) bool
 }
 
 // Build creates a provider, or returns nil when it has nothing to read on this machine.
