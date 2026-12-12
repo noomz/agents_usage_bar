@@ -57,6 +57,7 @@ func recordingServer(t *testing.T, h *harness) *httpscript.Client {
 	h.Registry = func(env provider.Env) provider.Registry {
 		env.HTTP, env.LocalhostHTTP = server, httpscript.Refusing()
 		env.Processes = provider.StaticCatalog{}
+		env.KeychainItem = nil // the host's Antigravity login must not register the real agy
 		return providers.Build(env)
 	}
 	return server
