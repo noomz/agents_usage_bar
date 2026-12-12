@@ -24,6 +24,19 @@ func KeychainFor(goos string) func(service string) ([]byte, error) {
 	return keychainReader(securityBinary, keychainTimeout)
 }
 
+// KeychainItemFor reports whether a generic-password item exists, or is nil off macOS. It asks
+// for attributes only, never the secret, so it cannot prompt, and gives up after keychainTimeout.
+func KeychainItemFor(goos string) func(service, account string) bool {
+	if goos != "darwin" {
+		return nil
+	}
+	return func(service, account string) bool {
+		ctx, cancel := context.WithTimeout(context.Background(), keychainTimeout)
+		defer cancel()
+		return exec.CommandContext(ctx, securityBinary, "find-generic-password", "-s", service, "-a", account).Run() == nil
+	}
+}
+
 // keychainReader runs the binary at most once per service for the life of the process, and gives
 // up after timeout, so a locked keychain waiting on a dialog costs one bounded delay per run.
 func keychainReader(binary string, timeout time.Duration) func(service string) ([]byte, error) {

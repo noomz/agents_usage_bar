@@ -64,6 +64,26 @@ func TestFetchDoesNotLaunchWithoutLogin(t *testing.T) {
 	}
 }
 
+func TestKeychainLoginCountsWithoutTokenFile(t *testing.T) {
+	p := fakeCLI(t, `exec /bin/cat "$HOME/usage.json"`)
+	if err := os.Remove(filepath.Join(p.home, ".gemini", "antigravity-cli", "antigravity-oauth-token")); err != nil {
+		t.Fatal(err)
+	}
+	p.keychainLogin = func() bool { return true }
+	data, err := os.ReadFile("../../../../AgentsUsageBarTests/ProvidersAntigravityTests/Fixtures/usage.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(p.home, "usage.json"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	snap, status, err := p.Fetch(context.Background(), now)
+	if err != nil || status.Kind != domain.OK(now).Kind || len(snap.QuotaWindows) != 4 {
+		t.Fatalf("keychain login: snapshot=%+v, status=%+v, err=%v", snap, status, err)
+	}
+}
+
 func TestFetchErrors(t *testing.T) {
 	for _, tc := range []struct {
 		name, script string

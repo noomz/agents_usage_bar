@@ -14,31 +14,38 @@ import (
 )
 
 type Provider struct {
-	executable string
-	home       string
-	timeout    time.Duration
+	executable    string
+	home          string
+	timeout       time.Duration
+	keychainLogin func() bool
 }
 
 func Build(env provider.Env) provider.Provider {
 	home := env.Paths.Home
-	if !filepath.IsAbs(home) || env.Getenv == nil || !hasLogin(home) {
+	if !filepath.IsAbs(home) || env.Getenv == nil {
 		return nil
 	}
+	keychainLogin := func() bool { return env.KeychainItem != nil && env.KeychainItem("gemini", "antigravity") }
 	dirs := append(filepath.SplitList(env.Getenv("PATH")), filepath.Join(home, ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin")
 	for _, dir := range dirs {
 		if !filepath.IsAbs(dir) {
 			continue
 		}
 		if path, err := exec.LookPath(filepath.Join(dir, "agy")); err == nil {
-			return &Provider{path, home, 12 * time.Second}
+			if p := (&Provider{path, home, 12 * time.Second, keychainLogin}); p.hasLogin() {
+				return p
+			}
+			return nil
 		}
 	}
 	return nil
 }
 
-func hasLogin(home string) bool {
-	info, err := os.Stat(filepath.Join(home, ".gemini", "antigravity-cli", "antigravity-oauth-token"))
-	return err == nil && info.Mode().IsRegular()
+// agy before 1.5 kept its OAuth token in a file; newer releases keep it in the
+// login Keychain; Env.KeychainItem checks the item exists without reading the secret.
+func (p *Provider) hasLogin() bool {
+	info, err := os.Stat(filepath.Join(p.home, ".gemini", "antigravity-cli", "antigravity-oauth-token"))
+	return (err == nil && info.Mode().IsRegular()) || p.keychainLogin()
 }
 
 func (*Provider) ID() domain.ProviderID { return domain.Antigravity }
@@ -49,7 +56,7 @@ func (*Provider) Capabilities() domain.Capabilities {
 
 func (p *Provider) Fetch(ctx context.Context, now time.Time) (domain.UsageSnapshot, domain.ProviderStatus, error) {
 	snap := domain.UsageSnapshot{ProviderID: p.ID(), AsOf: now, Raw: map[string]string{}}
-	if !hasLogin(p.home) {
+	if !p.hasLogin() {
 		snap.Raw[domain.RawProviderStatus] = domain.StatusSentinelUnauth
 		return snap, domain.Unauthenticated(), nil
 	}

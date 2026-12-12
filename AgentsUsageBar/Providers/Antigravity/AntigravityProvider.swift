@@ -1,10 +1,12 @@
 import Foundation
 import Darwin
+import Security
 
 struct AntigravityCLI: Sendable {
     let executable: URL
     let home: URL
     var timeout: TimeInterval = 12
+    var keychainLogin: @Sendable () -> Bool = AntigravityCLI.keychainHasLogin
 
     static func discover(
         environment: [String: String] = ProcessInfo.processInfo.environment,
@@ -25,7 +27,20 @@ struct AntigravityCLI: Sendable {
 
     var hasLogin: Bool {
         let login = home.appendingPathComponent(".gemini/antigravity-cli/antigravity-oauth-token")
-        return (try? login.resolvingSymlinksInPath().resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        let hasTokenFile = (try? login.resolvingSymlinksInPath().resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        return hasTokenFile || keychainLogin()
+    }
+
+    /// agy before 1.5 kept its OAuth token in a file; newer releases keep it in the
+    /// login Keychain. The query returns no data, so it never triggers an access prompt.
+    @Sendable static func keychainHasLogin() -> Bool {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "gemini",
+            kSecAttrAccount as String: "antigravity",
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        return SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
     }
 
     func usage() async throws -> Data {
