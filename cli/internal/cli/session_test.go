@@ -45,13 +45,13 @@ func TestLiveFetchTotals(t *testing.T) {
 	}
 }
 
-func TestCachedPathDropsRetiredProviders(t *testing.T) {
+func TestCachedPathKeepsProvidersThisBuildDoesNotKnow(t *testing.T) {
 	store := memCache{stored: map[domain.ProviderID]domain.ProviderState{
-		"gemini":      {ID: "gemini", DisplayName: "Gemini", Status: domain.Unauthenticated()},
-		domain.Claude: {ID: domain.Claude, DisplayName: "Claude", Status: domain.Unauthenticated()},
+		"newer-app-row": {ID: "newer-app-row", DisplayName: "Newer", Status: domain.Unauthenticated()},
+		domain.Claude:   {ID: domain.Claude, DisplayName: "Claude", Status: domain.Unauthenticated()},
 	}}
 	report := Session{Cache: store}.Fetch(context.Background(), filterAll, true, fixtureAsOf)
-	if len(report.Providers) != 1 || report.Providers[0].ID != domain.Claude {
+	if len(report.Providers) != 2 {
 		t.Errorf("%+v", report.Providers)
 	}
 }

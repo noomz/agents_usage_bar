@@ -27,6 +27,9 @@ const (
 const enginePrefix = "engine."
 
 // AllKnown lists known providers in display order.
+// Retired lists providers removed from aub. Rows saved under these ids are dropped on load.
+var Retired = map[ProviderID]bool{"gemini": true}
+
 var AllKnown = []ProviderID{OpenRouter, Claude, Codex, Antigravity, Grok, PiLocal, Ollama, OllamaCloud, LMStudio, LMStudioLlamaCpp, LlamaCpp}
 
 var displayHints = map[ProviderID]string{

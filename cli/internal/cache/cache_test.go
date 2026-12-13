@@ -153,6 +153,25 @@ func TestTranscriptOffsets(t *testing.T) {
 	}
 }
 
+func TestLoadAllDropsRetiredProvidersOnly(t *testing.T) {
+	s, path := newStore(t)
+	row := func(id string) string {
+		return `"` + id + `",{"displayName":"X","id":"` + id + `","status":{"unauthenticated":{}}}`
+	}
+	file := func(rows ...string) string {
+		return `{"schemaVersion":3,"providers":[` + strings.Join(rows, ",") + `],"baselines":[],"transcripts":{},"dailyUsage":[]}`
+	}
+	write(t, path, file(row("gemini"), row("claude"), row("newer-app-row")))
+	got := s.LoadAll()
+	if _, retired := got["gemini"]; retired || len(got) != 2 {
+		t.Errorf("rows: %v", got)
+	}
+	write(t, path, file(row("gemini")))
+	if len(s.LoadAll()) != 0 {
+		t.Error("a cache holding only retired rows must read as empty, so auto mode fetches live")
+	}
+}
+
 func TestWritesLeaveOtherSectionsAndProviderBytesIntact(t *testing.T) {
 	s, path := newStore(t)
 	providers := `["claude",{"displayName":"Claude","id":"claude","status":{"unauthenticated":{}},"zzFuture":1.50}]`
