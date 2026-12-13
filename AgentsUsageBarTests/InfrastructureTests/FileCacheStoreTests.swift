@@ -36,11 +36,11 @@ struct FileCacheStoreTests {
     func saveThenLoadRoundTrips() throws {
         let store = try makeTempStore()
         let state1 = makeSampleState(id: .openrouter, displayName: "OpenRouter")
-        let state2 = makeSampleState(id: ProviderID(rawValue: "gemini"), displayName: "Gemini")
+        let state2 = makeSampleState(id: .codex, displayName: "Codex")
         let state3 = makeSampleState(id: ProviderID(rawValue: "ollama"), displayName: "Ollama")
         let dict: [ProviderID: ProviderState] = [
             .openrouter: state1,
-            ProviderID(rawValue: "gemini"): state2,
+            .codex: state2,
             ProviderID(rawValue: "ollama"): state3,
         ]
         store.save(dict)

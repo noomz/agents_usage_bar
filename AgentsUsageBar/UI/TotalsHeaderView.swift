@@ -5,7 +5,7 @@ import SwiftUI
 /// Sums tokens + USD cost across all enabled providers from `AggregateStore.totals`.
 /// Phase 1 sum was one provider (OpenRouter); Phase 3 extends this to four with
 /// the additional D-07 rule: when any registered provider's
-/// `capabilities.hasTokens == false` (Gemini in v1 — quota-only), the totals
+/// `capabilities.hasTokens == false` (quota-only providers), the totals
 /// row carries the explicit footnote "Total excludes quota-only providers".
 /// The footnote is hidden when every registered provider reports tokens, so
 /// the Phase 1 layout is preserved for installations without quota-only
@@ -34,7 +34,7 @@ public struct TotalsHeaderView: View {
             .padding(.vertical, 10)
 
             // Plan 03-07 / D-07 — footnote only when any registered provider
-            // is quota-only (Gemini in v1). The padding is independent of the
+            // is quota-only (quota-only providers). The padding is independent of the
             // header HStack so the totals layout stays untouched in the
             // no-footnote case.
             if store.hasAnyQuotaOnlyProvider {

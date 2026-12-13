@@ -78,8 +78,7 @@ public protocol HTTPClient: Sendable {
     /// `Authorization: Bearer <secret>` to the request via the SEC-01
     /// sanctioned reveal site (inside `URLSessionHTTPClient`).
     ///
-    /// Plan 03-06 use case: Gemini's `v1internal:retrieveUserQuota` and
-    /// `v1internal:loadCodeAssist` are JSON POSTs that REQUIRE a bearer.
+    /// Use case: JSON POSTs that REQUIRE a bearer.
     /// The bearer in this overload is on the **header**, not in the
     /// body — the SEC-01 invariant (one reveal call site total) holds.
     ///
@@ -99,8 +98,7 @@ public protocol HTTPClient: Sendable {
     ) async throws -> T
 
     /// Performs a POST request with an `application/x-www-form-urlencoded`
-    /// body. Used by Gemini's OAuth refresh path (`POST oauth2.googleapis.com/token`)
-    /// which requires form-encoded credentials, not JSON.
+    /// body. Used by OAuth refresh endpoints that require form-encoded credentials, not JSON.
     ///
     /// The request is **unauthenticated at the transport layer** — the body
     /// itself carries `refresh_token`. Do NOT add a `bearer:` parameter to

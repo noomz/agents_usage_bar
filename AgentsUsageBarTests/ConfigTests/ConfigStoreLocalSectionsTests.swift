@@ -12,7 +12,7 @@ import Foundation
 // Negative invariant: no OLLAMA_* / LMSTUDIO_* / LLAMACPP_* env reads for local
 // runtimes. (`OLLAMA_API_KEY` feeds the separate Ollama Cloud row — SPEC V1.)
 //
-// Mirrors helper patterns from ConfigStoreCodexGeminiTests (Plan 03-08).
+// Mirrors helper patterns from ConfigStoreCodexTests (Plan 03-08).
 // Each test uses DictionaryEnvReader([:]) — never ProcessInfoEnvReader.
 
 @Suite("ConfigStoreLocalSectionsTests")
@@ -135,8 +135,8 @@ struct ConfigStoreLocalSectionsTests {
 
     // MARK: - Test 8: Phase 1/2/3 surfaces unchanged when Phase 4 sections added
 
-    @Test("regression_phase3OpenRouterCodexGeminiUnchanged")
-    func regression_phase3OpenRouterCodexGeminiUnchanged() throws {
+    @Test("regression_phase3OpenRouterCodexUnchanged")
+    func regression_phase3OpenRouterCodexUnchanged() throws {
         // Load a fixture that exercises Phase 1 + Phase 3 + Phase 4 sections.
         // Assert Phase 1/2/3 surfaces match pre-Phase-4 expectations byte-for-byte.
         let toml = """
@@ -168,9 +168,9 @@ struct ConfigStoreLocalSectionsTests {
 
         // Phase 1 — OpenRouter
         #expect(config.openrouter.apiKey?.revealForRequest() == "sk-or-v1-test")
-        // Phase 3 — Codex disabled, Gemini enabled
+        // Phase 3 — Codex disabled; the retired [gemini] section is ignored and
+        // does not stop the sections after it from parsing.
         #expect(config.codex.enabled == false)
-        #expect(config.gemini.enabled == true)
         // Phase 4 — new local sections parsed correctly
         #expect(config.ollama.enabled == false)
         #expect(config.lmstudio.port == 5678)

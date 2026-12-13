@@ -7,12 +7,12 @@ import Foundation
 // Regression lock for Phase 3 STATE #86 D-07 rollup exclusion.
 // AggregateStore.rollupTotals() must skip providers whose
 // capabilities.hasTokens == false — this includes all three local providers
-// (Ollama, LM Studio, llama.cpp) as well as Gemini.
+// (Ollama, LM Studio, llama.cpp) as well as Codex.
 //
 // These tests ensure no future refactor accidentally includes local providers'
 // fabricated tokensToday/costTodayUSD values in the cross-provider "Today total".
 
-// MARK: - Shared test doubles (mirroring AppDependenciesCodexGeminiRegistrationTests)
+// MARK: - Shared test doubles (mirroring AppDependenciesCodexRegistrationTests)
 
 private final actor StubRollupProvider: UsageProvider {
     nonisolated let id: ProviderID

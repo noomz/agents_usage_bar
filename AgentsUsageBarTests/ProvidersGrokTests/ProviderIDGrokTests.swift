@@ -12,12 +12,12 @@ struct ProviderIDGrokTests {
         #expect(ProviderID.grok.displayHint == "Grok")
     }
 
-    @Test func allKnown_includes_grok_after_gemini() {
+    @Test func allKnown_includes_grok_after_antigravity() {
         #expect(ProviderID.allKnown.contains(.grok))
-        let gemini = ProviderID.allKnown.firstIndex(of: .gemini)
+        let antigravity = ProviderID.allKnown.firstIndex(of: .antigravity)
         let grok = ProviderID.allKnown.firstIndex(of: .grok)
-        #expect(gemini != nil && grok != nil)
-        #expect(grok! == gemini! + 1)
+        #expect(antigravity != nil && grok != nil)
+        #expect(grok! == antigravity! + 1)
     }
 
     @Test func grok_is_not_local() {

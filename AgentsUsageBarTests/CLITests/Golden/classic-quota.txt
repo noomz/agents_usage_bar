@@ -7,10 +7,6 @@ Claude               ██████░░░░░░░░░░░░░�
 Codex                ██████████████░░░░░░  69%
                      primary    69%   Resets 2h 50m
                      secondary  22%   Resets 5d
-Gemini               ████░░░░░░░░░░░░░░░░  19%
-                     gemini-2.5-pro    19%   Resets 1h
-                     gemini-2.5-flash  4%    Resets 1h
-                     usage temporarily unavailable
 Grok                 ████████████████████  no limit
 Ollama               ████████████████████  no limit
 Ollama Cloud         ████████████░░░░░░░░  62%

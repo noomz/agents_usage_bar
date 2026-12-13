@@ -25,12 +25,6 @@ extension ProviderID {
     /// `displayHint` already returns "Codex" for this rawValue.
     public static let codex = ProviderID(rawValue: "codex")
 
-    /// Gemini — Google Gemini via OAuth-personal flow against
-    /// `cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota` +
-    /// `:loadCodeAssist`. Plan 03-06 introduces this constant for the
-    /// `GeminiOAuthProvider` actor. `displayHint` already returns "Gemini"
-    /// for this rawValue.
-    public static let gemini = ProviderID(rawValue: "gemini")
     public static let antigravity = ProviderID(rawValue: "antigravity")
 
     /// Ollama — http://localhost:11434 (LOCAL-01). Plan 04-04 introduces this
@@ -83,10 +77,13 @@ extension ProviderID {
     /// Pi session JSONL local-llama spend row. Not a localhost runtime.
     public static let piLocal = ProviderID(rawValue: "pi-local")
 
+    /// Providers removed from the app. Cached rows saved under these ids are dropped on load.
+    public static let retired: Set<ProviderID> = [ProviderID(rawValue: "gemini")]
+
     /// Plan 05-02 — Ordered array of all known providers in display order.
     /// Used by `UserPreferencesStore.loadAll()` and `SettingsProvidersTab` row enumeration.
     public static let allKnown: [ProviderID] = [
-        .openrouter, .claude, .codex, .antigravity, .gemini, .grok, .piLocal, .ollama, .ollamaCloud, .lmstudio, .lmstudioLlamaCpp, .llamacpp
+        .openrouter, .claude, .codex, .antigravity, .grok, .piLocal, .ollama, .ollamaCloud, .lmstudio, .lmstudioLlamaCpp, .llamacpp
     ]
 
     /// The provider a user-typed token names: a known id or `engine.<slug>`, else nil.
@@ -131,7 +128,6 @@ extension ProviderID {
         case "openrouter": return "OpenRouter"
         case "claude":     return "Claude"
         case "codex":      return "Codex"
-        case "gemini":     return "Gemini"
         case "antigravity": return "Antigravity"
         case "grok":       return "Grok"
         case "pi-local":   return "Local Llama"

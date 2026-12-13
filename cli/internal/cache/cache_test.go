@@ -197,7 +197,7 @@ func writeAllSections(s *File, now time.Time) {
 		{URL: "file:///a.jsonl", ByteOffset: 7, LastModified: day1},
 		{URL: "file:///m.jsonl", ByteOffset: 9, LastModified: day1.Add(time.Second / 3)},
 	})
-	for _, id := range []domain.ProviderID{domain.Codex, domain.OpenRouter, domain.Claude, domain.Gemini} {
+	for _, id := range []domain.ProviderID{domain.Codex, domain.OpenRouter, domain.Claude, domain.Grok} {
 		s.MaintainBaseline(id, now, 1.5)
 		cursorsOf(s).AccumulateDailyUsage(id, now, 0, decimal.FromInt(0), map[string]int{"zeta": 0, "alpha": 0, "mid": 0})
 	}

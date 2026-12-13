@@ -35,7 +35,6 @@ type App struct {
 	Threshold       float64
 	OpenRouter      OpenRouter
 	Codex           Codex
-	Gemini          Gemini
 	Grok            Grok
 	Ollama          Ollama
 	OllamaCloud     OllamaCloud
@@ -60,12 +59,6 @@ type Codex struct {
 	Enabled           bool
 	BearerOverride    *secret.Secret
 	SessionWindowDays int
-}
-
-// Gemini configures the Gemini provider.
-type Gemini struct {
-	Enabled           bool
-	ProjectIDOverride *string
 }
 
 // Grok configures the Grok provider. APIKey comes only from the environment.
@@ -126,7 +119,6 @@ func Defaults() App {
 		Threshold:       0.80,
 		OpenRouter:      OpenRouter{APIURL: mustURL("https://openrouter.ai/api/v1"), XTitle: "Agents Usage Bar", Enabled: true},
 		Codex:           Codex{Enabled: true, SessionWindowDays: 2},
-		Gemini:          Gemini{Enabled: true},
 		Grok:            Grok{Enabled: true, APIURL: mustURL("https://cli-chat-proxy.grok.com/v1")},
 		Ollama:          Ollama{Enabled: true},
 		OllamaCloud:     OllamaCloud{Enabled: true},
@@ -204,7 +196,7 @@ func Load(env Env, tomlPath string) App {
 func resolve(env Env, toml TomlSections) App {
 	defaults := Defaults()
 	section := func(name string) resolver { return resolver{env, toml[name]} }
-	top, or, codex, gemini, grok := toml[""], section("openrouter"), section("codex"), section("gemini"), section("grok")
+	top, or, codex, grok := toml[""], section("openrouter"), section("codex"), section("grok")
 	ollama, lmstudio, llamacpp := section("ollama"), section("lmstudio"), section("llamacpp")
 
 	app := defaults
@@ -240,11 +232,6 @@ func resolve(env Env, toml TomlSections) App {
 		Enabled:           codex.boolOr("enabled", defaults.Codex.Enabled),
 		BearerOverride:    codex.secret("CODEX_BEARER_TOKEN", "", false),
 		SessionWindowDays: defaults.Codex.SessionWindowDays,
-	}
-
-	app.Gemini = Gemini{Enabled: gemini.boolOr("enabled", defaults.Gemini.Enabled)}
-	if v, ok := env("GEMINI_PROJECT_ID"); ok {
-		app.Gemini.ProjectIDOverride = &v
 	}
 
 	app.Grok = Grok{
@@ -319,7 +306,6 @@ func (a App) WithPreferences(p settings.Preferences) App {
 	}
 	a.OpenRouter.Enabled = override(domain.OpenRouter, a.OpenRouter.Enabled)
 	a.Codex.Enabled = override(domain.Codex, a.Codex.Enabled)
-	a.Gemini.Enabled = override(domain.Gemini, a.Gemini.Enabled)
 	a.Grok.Enabled = override(domain.Grok, a.Grok.Enabled)
 	a.Ollama.Enabled = override(domain.Ollama, a.Ollama.Enabled)
 	a.OllamaCloud.Enabled = override(domain.OllamaCloud, a.OllamaCloud.Enabled)

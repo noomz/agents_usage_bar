@@ -217,25 +217,6 @@
 		AA030202000000000000002A /* codex-models.json in Resources */ = {isa = PBXBuildFile; fileRef = AA030202000000000000002B /* codex-models.json */; };
 		/* Plan 03-02 Task 2 - CodexModelPricing tests (test target) */
 		AA030202000000000000010A /* CodexModelPricingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030202000000000000010B /* CodexModelPricingTests.swift */; };
-		/* Plan 03-05 Task 1 — GeminiSettingsGate (app target) + tests */
-		AA030500000000000000001A /* GeminiSettingsGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000001B /* GeminiSettingsGate.swift */; };
-		AA030500000000000000010A /* GeminiSettingsGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000010B /* GeminiSettingsGateTests.swift */; };
-		/* Plan 03-05 Task 2 — GeminiOAuthCredentials + GeminiCredentialLoader (app target) + tests */
-		AA030500000000000000002A /* GeminiOAuthCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000002B /* GeminiOAuthCredentials.swift */; };
-		AA030500000000000000003A /* GeminiCredentialLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000003B /* GeminiCredentialLoader.swift */; };
-		AA030500000000000000011A /* GeminiCredentialLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000011B /* GeminiCredentialLoaderTests.swift */; };
-		/* Plan 03-05 Task 3 — GeminiOAuthError + GeminiTokenRefreshResponse + GeminiOAuthClient (app target) + tests */
-		AA030500000000000000004A /* GeminiOAuthError.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000004B /* GeminiOAuthError.swift */; };
-		AA030500000000000000005A /* GeminiTokenRefreshResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000005B /* GeminiTokenRefreshResponse.swift */; };
-		AA030500000000000000006A /* GeminiOAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000006B /* GeminiOAuthClient.swift */; };
-		AA030500000000000000012A /* GeminiOAuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030500000000000000012B /* GeminiOAuthClientTests.swift */; };
-		/* Plan 03-06 Task 1 — Gemini quota + tier response model files + tests */
-		AA030600000000000000001A /* GeminiQuotaResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030600000000000000001B /* GeminiQuotaResponse.swift */; };
-		AA030600000000000000002A /* GeminiLoadCodeAssistResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030600000000000000002B /* GeminiLoadCodeAssistResponse.swift */; };
-		AA030600000000000000010A /* GeminiQuotaResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030600000000000000010B /* GeminiQuotaResponseTests.swift */; };
-		AA030600000000000000011A /* GeminiLoadCodeAssistResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030600000000000000011B /* GeminiLoadCodeAssistResponseTests.swift */; };
-		/* Plan 03-06 Task 2 — GeminiOAuthProvider actor + tests */
-		AA030600000000000000003A /* GeminiOAuthProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030600000000000000003B /* GeminiOAuthProvider.swift */; };
 		AA071000000000000000001A /* GrokRoots.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA071000000000000000001B /* GrokRoots.swift */; };
 		AA071000000000000000002A /* GrokCredentialLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA071000000000000000002B /* GrokCredentialLoader.swift */; };
 		AA071000000000000000003A /* GrokBillingClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA071000000000000000003B /* GrokBillingClient.swift */; };
@@ -256,11 +237,8 @@
 		AA080800000000000000013A /* PiLocalUsageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA080800000000000000013B /* PiLocalUsageTests.swift */; };
 		AA080800000000000000014A /* PiSessionRootsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA080800000000000000014B /* PiSessionRootsTests.swift */; };
 		AA080800000000000000015A /* PiLocalJSONLProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA080800000000000000015B /* PiLocalJSONLProviderTests.swift */; };
-		AA030600000000000000012A /* GeminiOAuthProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030600000000000000012B /* GeminiOAuthProviderTests.swift */; };
-		AA030600000000000000013A /* GeminiOAuthProviderDegradedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030600000000000000013B /* GeminiOAuthProviderDegradedTests.swift */; };
-		/* Plan 03-08 Task 1 — AppConfig codex + gemini + ConfigStore tests */
-		AA030800000000000000010A /* AppConfigCodexGeminiTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030800000000000000010B /* AppConfigCodexGeminiTests.swift */; };
-		AA030800000000000000011A /* ConfigStoreCodexGeminiTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030800000000000000011B /* ConfigStoreCodexGeminiTests.swift */; };
+		AA030800000000000000010A /* AppConfigCodexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030800000000000000010B /* AppConfigCodexTests.swift */; };
+		AA030800000000000000011A /* ConfigStoreCodexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030800000000000000011B /* ConfigStoreCodexTests.swift */; };
 		AA071000000000000000010A /* ProviderIDGrokTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA071000000000000000010B /* ProviderIDGrokTests.swift */; };
 		AA071000000000000000011A /* GrokCredentialLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA071000000000000000011B /* GrokCredentialLoaderTests.swift */; };
 		AA071000000000000000012A /* GrokBillingResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA071000000000000000012B /* GrokBillingResponseTests.swift */; };
@@ -270,10 +248,8 @@
 		AA071000000000000000015A /* ConfigStoreGrokTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA071000000000000000015B /* ConfigStoreGrokTests.swift */; };
 		AA120E57DC44B1F7A6998313 /* ConfigStoreOllamaCloudTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA125A056E3E64FD3ED4E2D9 /* ConfigStoreOllamaCloudTests.swift */; };
 		AA1D5500000000000000F0 /* ConfigStoreBudgetsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1D5500000000000000F1 /* ConfigStoreBudgetsTests.swift */; };
-		/* Plan 03-08 Task 2 — ThresholdEngine D-11 suppression + Gemini degraded integration tests */
-		AA030800000000000000012A /* AggregateStoreGeminiDegradedSuppressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030800000000000000012B /* AggregateStoreGeminiDegradedSuppressionTests.swift */; };
 		/* Plan 03-08 Task 3 — AppDependencies registration tests */
-		AA030800000000000000013A /* AppDependenciesCodexGeminiRegistrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030800000000000000013B /* AppDependenciesCodexGeminiRegistrationTests.swift */; };
+		AA030800000000000000013A /* AppDependenciesCodexRegistrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA030800000000000000013B /* AppDependenciesCodexRegistrationTests.swift */; };
 		/* Plan 04-07 — LocalRowSecondaryView (app target) + local-row test files (test target) */
 		AA040700000000000000001A /* LocalRowSecondaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040700000000000000001B /* LocalRowSecondaryView.swift */; };
 		AA040700000000000000010A /* LocalRowSecondaryViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040700000000000000010B /* LocalRowSecondaryViewTests.swift */; };
@@ -703,29 +679,6 @@
 		AA030202000000000000020B /* codex-models-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "codex-models-fixture.json"; sourceTree = "<group>"; };
 		AA030200000000000000012B /* CodexOAuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexOAuthClientTests.swift; sourceTree = "<group>"; };
 		AA030200000000000000023B /* codex-wham-usage-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "codex-wham-usage-fixture.json"; sourceTree = "<group>"; };
-		/* Plan 03-05 Task 1 — GeminiSettingsGate file references */
-		AA030500000000000000001B /* GeminiSettingsGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiSettingsGate.swift; sourceTree = "<group>"; };
-		AA030500000000000000010B /* GeminiSettingsGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiSettingsGateTests.swift; sourceTree = "<group>"; };
-		AA030500000000000000020B /* gemini-settings-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-settings-fixture.json"; sourceTree = "<group>"; };
-		AA030500000000000000021B /* gemini-settings-other-auth.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-settings-other-auth.json"; sourceTree = "<group>"; };
-		/* Plan 03-05 Task 2 — GeminiOAuthCredentials + GeminiCredentialLoader + tests file references */
-		AA030500000000000000002B /* GeminiOAuthCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiOAuthCredentials.swift; sourceTree = "<group>"; };
-		AA030500000000000000003B /* GeminiCredentialLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiCredentialLoader.swift; sourceTree = "<group>"; };
-		AA030500000000000000011B /* GeminiCredentialLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiCredentialLoaderTests.swift; sourceTree = "<group>"; };
-		AA030500000000000000022B /* gemini-oauth-creds-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-oauth-creds-fixture.json"; sourceTree = "<group>"; };
-		/* Plan 03-05 Task 3 — GeminiOAuthError + GeminiTokenRefreshResponse + GeminiOAuthClient + tests file references */
-		AA030500000000000000004B /* GeminiOAuthError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiOAuthError.swift; sourceTree = "<group>"; };
-		AA030500000000000000005B /* GeminiTokenRefreshResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiTokenRefreshResponse.swift; sourceTree = "<group>"; };
-		AA030500000000000000006B /* GeminiOAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiOAuthClient.swift; sourceTree = "<group>"; };
-		AA030500000000000000012B /* GeminiOAuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiOAuthClientTests.swift; sourceTree = "<group>"; };
-		AA030500000000000000023B /* gemini-token-refresh-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-token-refresh-fixture.json"; sourceTree = "<group>"; };
-		/* Plan 03-06 Task 1 — Gemini quota+tier model files + tests + fixtures */
-		AA030600000000000000001B /* GeminiQuotaResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiQuotaResponse.swift; sourceTree = "<group>"; };
-		AA030600000000000000002B /* GeminiLoadCodeAssistResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLoadCodeAssistResponse.swift; sourceTree = "<group>"; };
-		AA030600000000000000010B /* GeminiQuotaResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiQuotaResponseTests.swift; sourceTree = "<group>"; };
-		AA030600000000000000011B /* GeminiLoadCodeAssistResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLoadCodeAssistResponseTests.swift; sourceTree = "<group>"; };
-		/* Plan 03-06 Task 2 — GeminiOAuthProvider actor + tests */
-		AA030600000000000000003B /* GeminiOAuthProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiOAuthProvider.swift; sourceTree = "<group>"; };
 		AA071000000000000000001B /* GrokRoots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrokRoots.swift; sourceTree = "<group>"; };
 		AA071000000000000000002B /* GrokCredentialLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrokCredentialLoader.swift; sourceTree = "<group>"; };
 		AA071000000000000000003B /* GrokBillingClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrokBillingClient.swift; sourceTree = "<group>"; };
@@ -757,18 +710,10 @@
 		AA071000000000000000015B /* ConfigStoreGrokTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStoreGrokTests.swift; sourceTree = "<group>"; };
 		AA125A056E3E64FD3ED4E2D9 /* ConfigStoreOllamaCloudTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStoreOllamaCloudTests.swift; sourceTree = "<group>"; };
 		AA1D5500000000000000F1 /* ConfigStoreBudgetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStoreBudgetsTests.swift; sourceTree = "<group>"; };
-		AA030600000000000000012B /* GeminiOAuthProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiOAuthProviderTests.swift; sourceTree = "<group>"; };
-		AA030600000000000000013B /* GeminiOAuthProviderDegradedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiOAuthProviderDegradedTests.swift; sourceTree = "<group>"; };
-		AA030600000000000000020B /* gemini-quota-response-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-quota-response-fixture.json"; sourceTree = "<group>"; };
-		AA030600000000000000021B /* gemini-quota-response-multibucket-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-quota-response-multibucket-fixture.json"; sourceTree = "<group>"; };
-		AA030600000000000000022B /* gemini-loadcodeassist-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-loadcodeassist-fixture.json"; sourceTree = "<group>"; };
-		AA030600000000000000023B /* gemini-loadcodeassist-object-project-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-loadcodeassist-object-project-fixture.json"; sourceTree = "<group>"; };
-		AA030600000000000000024B /* gemini-loadcodeassist-coldstart-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gemini-loadcodeassist-coldstart-fixture.json"; sourceTree = "<group>"; };
 		/* Plan 03-08 — Config + Aggregation test file references */
-		AA030800000000000000010B /* AppConfigCodexGeminiTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigCodexGeminiTests.swift; sourceTree = "<group>"; };
-		AA030800000000000000011B /* ConfigStoreCodexGeminiTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStoreCodexGeminiTests.swift; sourceTree = "<group>"; };
-		AA030800000000000000012B /* AggregateStoreGeminiDegradedSuppressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AggregateStoreGeminiDegradedSuppressionTests.swift; sourceTree = "<group>"; };
-		AA030800000000000000013B /* AppDependenciesCodexGeminiRegistrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependenciesCodexGeminiRegistrationTests.swift; sourceTree = "<group>"; };
+		AA030800000000000000010B /* AppConfigCodexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigCodexTests.swift; sourceTree = "<group>"; };
+		AA030800000000000000011B /* ConfigStoreCodexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStoreCodexTests.swift; sourceTree = "<group>"; };
+		AA030800000000000000013B /* AppDependenciesCodexRegistrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependenciesCodexRegistrationTests.swift; sourceTree = "<group>"; };
 		/* Plan 04-08 — AppDependencies local registration + ThresholdEngine nil-quota + AggregateStore local rollup test file references */
 		AA040800000000000000010B /* AppDependenciesLocalRegistrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependenciesLocalRegistrationTests.swift; sourceTree = "<group>"; };
 		AA040800000000000000011B /* ThresholdEngineLocalNilQuotaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThresholdEngineLocalNilQuotaTests.swift; sourceTree = "<group>"; };
@@ -1146,7 +1091,6 @@
 				AA040400000000000000031B /* OpenRouter */,
 				AA020100000000000000050B /* Claude */,
 				AA030100000000000000050B /* Codex */,
-				AA030500000000000000050B /* Gemini */,
 				A67459000000000000000002 /* AntigravityProvider.swift */,
 				AA071000000000000000030B /* Grok */,
 				AA080800000000000000030B /* PiLocal */,
@@ -1270,34 +1214,6 @@
 			path = PiLocal;
 			sourceTree = "<group>";
 		};
-		/* Plan 03-05 — Gemini provider subgroup */
-		AA030500000000000000050B /* Gemini */ = {
-			isa = PBXGroup;
-			children = (
-				AA030500000000000000001B /* GeminiSettingsGate.swift */,
-				AA030500000000000000003B /* GeminiCredentialLoader.swift */,
-				AA030500000000000000006B /* GeminiOAuthClient.swift */,
-				/* Plan 03-06 — GeminiOAuthProvider actor */
-				AA030600000000000000003B /* GeminiOAuthProvider.swift */,
-				AA030500000000000000051B /* Models */,
-			);
-			path = Gemini;
-			sourceTree = "<group>";
-		};
-		/* Plan 03-05 — Gemini Models subgroup */
-		AA030500000000000000051B /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				AA030500000000000000002B /* GeminiOAuthCredentials.swift */,
-				AA030500000000000000004B /* GeminiOAuthError.swift */,
-				AA030500000000000000005B /* GeminiTokenRefreshResponse.swift */,
-				/* Plan 03-06 — quota + tier response models */
-				AA030600000000000000001B /* GeminiQuotaResponse.swift */,
-				AA030600000000000000002B /* GeminiLoadCodeAssistResponse.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
 		/* Plan 03-01 — Codex provider subgroup */
 		AA030100000000000000050B /* Codex */ = {
 			isa = PBXGroup;
@@ -1414,9 +1330,8 @@
 			children = (
 				AA030300000000000000010B /* TomlReaderTests.swift */,
 				AA030300000000000000011B /* ConfigStoreTests.swift */,
-				/* Plan 03-08 — AppConfig + ConfigStore Codex/Gemini tests */
-				AA030800000000000000010B /* AppConfigCodexGeminiTests.swift */,
-				AA030800000000000000011B /* ConfigStoreCodexGeminiTests.swift */,
+				AA030800000000000000010B /* AppConfigCodexTests.swift */,
+				AA030800000000000000011B /* ConfigStoreCodexTests.swift */,
 				AA071000000000000000014B /* AppConfigGrokTests.swift */,
 				AA071000000000000000015B /* ConfigStoreGrokTests.swift */,
 				AA125A056E3E64FD3ED4E2D9 /* ConfigStoreOllamaCloudTests.swift */,
@@ -1487,8 +1402,7 @@
 				/* Plan 02.07 — stale + tint tests */
 				AA020700000000000000011B /* AggregateStoreStaleAndTintTests.swift */,
 				/* Plan 03-08 — D-11 ThresholdEngine suppression + AppDependencies registration tests */
-				AA030800000000000000012B /* AggregateStoreGeminiDegradedSuppressionTests.swift */,
-				AA030800000000000000013B /* AppDependenciesCodexGeminiRegistrationTests.swift */,
+				AA030800000000000000013B /* AppDependenciesCodexRegistrationTests.swift */,
 				/* Plan 04-06 — AggregateStore seedPlaceholder message test */
 				AA040600000000000000013B /* AggregateStoreSeedPlaceholderMessageTests.swift */,
 				/* Plan 04-08 — AppDependencies local registration + AggregateStore local rollup tests */
@@ -1764,7 +1678,6 @@
 				AA070700000000000000030B /* NotificationsTests */,
 				AA020100000000000000060B /* ProvidersClaudeTests */,
 				AA030100000000000000060B /* ProvidersCodexTests */,
-				AA030500000000000000060B /* ProvidersGeminiTests */,
 				A67459000000000000000004 /* AntigravityProviderTests.swift */,
 				AA071000000000000000060B /* ProvidersGrokTests */,
 				AA080800000000000000060B /* ProvidersPiLocalTests */,
@@ -1861,7 +1774,6 @@
 			path = Fixtures;
 			sourceTree = "<group>";
 		};
-		/* Plan 03-05 — ProvidersGeminiTests group */
 				AA071000000000000000060B /* ProvidersGrokTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -1893,41 +1805,6 @@
 			children = (
 				AA080800000000000000020B /* models-local.json */,
 				AA080800000000000000021B /* session-mixed.jsonl */,
-			);
-			path = Fixtures;
-			sourceTree = "<group>";
-		};
-AA030500000000000000060B /* ProvidersGeminiTests */ = {
-			isa = PBXGroup;
-			children = (
-				AA030500000000000000010B /* GeminiSettingsGateTests.swift */,
-				AA030500000000000000011B /* GeminiCredentialLoaderTests.swift */,
-				AA030500000000000000012B /* GeminiOAuthClientTests.swift */,
-				/* Plan 03-06 Task 1 — Gemini quota + tier model tests */
-				AA030600000000000000010B /* GeminiQuotaResponseTests.swift */,
-				AA030600000000000000011B /* GeminiLoadCodeAssistResponseTests.swift */,
-				/* Plan 03-06 Task 2 — GeminiOAuthProvider tests */
-				AA030600000000000000012B /* GeminiOAuthProviderTests.swift */,
-				AA030600000000000000013B /* GeminiOAuthProviderDegradedTests.swift */,
-				AA030500000000000000061B /* Fixtures */,
-			);
-			path = ProvidersGeminiTests;
-			sourceTree = "<group>";
-		};
-		/* Plan 03-05 — ProvidersGeminiTests Fixtures subgroup (loaded via #filePath, not bundle) */
-		AA030500000000000000061B /* Fixtures */ = {
-			isa = PBXGroup;
-			children = (
-				AA030500000000000000020B /* gemini-settings-fixture.json */,
-				AA030500000000000000021B /* gemini-settings-other-auth.json */,
-				AA030500000000000000022B /* gemini-oauth-creds-fixture.json */,
-				AA030500000000000000023B /* gemini-token-refresh-fixture.json */,
-				/* Plan 03-06 — quota + tier fixtures */
-				AA030600000000000000020B /* gemini-quota-response-fixture.json */,
-				AA030600000000000000021B /* gemini-quota-response-multibucket-fixture.json */,
-				AA030600000000000000022B /* gemini-loadcodeassist-fixture.json */,
-				AA030600000000000000023B /* gemini-loadcodeassist-object-project-fixture.json */,
-				AA030600000000000000024B /* gemini-loadcodeassist-coldstart-fixture.json */,
 			);
 			path = Fixtures;
 			sourceTree = "<group>";
@@ -2279,18 +2156,6 @@ AA030500000000000000060B /* ProvidersGeminiTests */ = {
 				/* Plan 03-04 — CodexJSONLProvider actor */
 				AA030400000000000000001A /* CodexJSONLProvider.swift in Sources */,
 				AA030900000000000000001A /* CodexLoginDiscovery.swift in Sources */,
-				/* Plan 03-05 — Gemini settings gate + credential loader + OAuth client */
-				AA030500000000000000001A /* GeminiSettingsGate.swift in Sources */,
-				AA030500000000000000002A /* GeminiOAuthCredentials.swift in Sources */,
-				AA030500000000000000003A /* GeminiCredentialLoader.swift in Sources */,
-				AA030500000000000000004A /* GeminiOAuthError.swift in Sources */,
-				AA030500000000000000005A /* GeminiTokenRefreshResponse.swift in Sources */,
-				AA030500000000000000006A /* GeminiOAuthClient.swift in Sources */,
-				/* Plan 03-06 Task 1 — Gemini quota + tier response models */
-				AA030600000000000000001A /* GeminiQuotaResponse.swift in Sources */,
-				AA030600000000000000002A /* GeminiLoadCodeAssistResponse.swift in Sources */,
-				/* Plan 03-06 Task 2 — GeminiOAuthProvider actor */
-				AA030600000000000000003A /* GeminiOAuthProvider.swift in Sources */,
 				A67459000000000000000001 /* AntigravityProvider.swift in Sources */,
 				AA071000000000000000001A /* GrokRoots.swift in Sources */,
 				AA071000000000000000002A /* GrokCredentialLoader.swift in Sources */,
@@ -2463,12 +2328,6 @@ AA030500000000000000060B /* ProvidersGeminiTests */ = {
 				AA030200000000000000012A /* CodexOAuthClientTests.swift in Sources */,
 				/* Plan 03-02 - CodexModelPricing tests */
 				AA030202000000000000010A /* CodexModelPricingTests.swift in Sources */,
-				/* Plan 03-05 Task 1 — GeminiSettingsGate tests */
-				AA030500000000000000010A /* GeminiSettingsGateTests.swift in Sources */,
-				/* Plan 03-05 Task 2 — GeminiCredentialLoader tests */
-				AA030500000000000000011A /* GeminiCredentialLoaderTests.swift in Sources */,
-				/* Plan 03-05 Task 3 — GeminiOAuthClient tests */
-				AA030500000000000000012A /* GeminiOAuthClientTests.swift in Sources */,
 				/* Plan 03-04 Task 1 — UsageSnapshot.tooltipLabel domain extension test */
 				AA030400000000000000010A /* UsageSnapshotTooltipLabelTests.swift in Sources */,
 				/* Plan 03-04 Task 2 — CodexJSONLProvider tests */
@@ -2476,16 +2335,9 @@ AA030500000000000000060B /* ProvidersGeminiTests */ = {
 				AA030400000000000000012A /* CodexJSONLProviderFallbackTests.swift in Sources */,
 				AA030900000000000000010A /* CodexLoginDiscoveryTests.swift in Sources */,
 				AA031000000000000000010A /* CodexMultiLoginTests.swift in Sources */,
-				/* Plan 03-06 Task 1 — Gemini quota + tier response Codable tests */
-				AA030600000000000000010A /* GeminiQuotaResponseTests.swift in Sources */,
-				AA030600000000000000011A /* GeminiLoadCodeAssistResponseTests.swift in Sources */,
-				/* Plan 03-06 Task 2 — GeminiOAuthProvider tests */
-				AA030600000000000000012A /* GeminiOAuthProviderTests.swift in Sources */,
 				A67459000000000000000003 /* AntigravityProviderTests.swift in Sources */,
-				AA030600000000000000013A /* GeminiOAuthProviderDegradedTests.swift in Sources */,
-				/* Plan 03-08 Task 1 — AppConfig + ConfigStore Codex/Gemini tests */
-				AA030800000000000000010A /* AppConfigCodexGeminiTests.swift in Sources */,
-				AA030800000000000000011A /* ConfigStoreCodexGeminiTests.swift in Sources */,
+				AA030800000000000000010A /* AppConfigCodexTests.swift in Sources */,
+				AA030800000000000000011A /* ConfigStoreCodexTests.swift in Sources */,
 				AA071000000000000000010A /* ProviderIDGrokTests.swift in Sources */,
 				AA071000000000000000011A /* GrokCredentialLoaderTests.swift in Sources */,
 				AA071000000000000000012A /* GrokBillingResponseTests.swift in Sources */,
@@ -2507,9 +2359,8 @@ AA030500000000000000060B /* ProvidersGeminiTests */ = {
 				/* Plan 06-01 — SEC-03 ConfigStore permissions tests */
 				AA060100000000000000010A /* ConfigStorePermissionsTests.swift in Sources */,
 				/* Plan 03-08 Task 2 — ThresholdEngine D-11 suppression test */
-				AA030800000000000000012A /* AggregateStoreGeminiDegradedSuppressionTests.swift in Sources */,
 				/* Plan 03-08 Task 3 — AppDependencies registration test */
-				AA030800000000000000013A /* AppDependenciesCodexGeminiRegistrationTests.swift in Sources */,
+				AA030800000000000000013A /* AppDependenciesCodexRegistrationTests.swift in Sources */,
 				/* Plan 03-07 — dashboard button + tooltip + footnote + degraded styling tests */
 				AA030700000000000000010A /* ProviderDashboardURLTests.swift in Sources */,
 				AA030700000000000000011A /* ProviderRowViewDashboardButtonTests.swift in Sources */,

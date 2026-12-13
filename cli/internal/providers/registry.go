@@ -8,7 +8,6 @@ import (
 	"github.com/noomz/agents_usage_bar/cli/internal/providers/antigravity"
 	"github.com/noomz/agents_usage_bar/cli/internal/providers/claude"
 	"github.com/noomz/agents_usage_bar/cli/internal/providers/codex"
-	"github.com/noomz/agents_usage_bar/cli/internal/providers/gemini"
 	"github.com/noomz/agents_usage_bar/cli/internal/providers/grok"
 	"github.com/noomz/agents_usage_bar/cli/internal/providers/llamacpp"
 	"github.com/noomz/agents_usage_bar/cli/internal/providers/lmstudio"
@@ -28,7 +27,6 @@ var builds = map[domain.ProviderID]provider.Build{
 	domain.PiLocal:     pilocal.Build,
 	domain.Grok:        grok.Build,
 	domain.Codex:       codex.Build,
-	domain.Gemini:      gemini.Build,
 	domain.Antigravity: antigravity.Build,
 	domain.OpenRouter:  openrouter.Build,
 	domain.Ollama:      ollama.Build,
@@ -69,7 +67,6 @@ var entries = []entry{
 	{domain.Claude, preferenceEnabled(domain.Claude), unauthenticated(domain.Claude)},
 	{domain.Codex, func(e provider.Env) bool { return e.Config.Codex.Enabled }, unauthenticated(domain.Codex)},
 	{domain.Antigravity, preferenceEnabled(domain.Antigravity), nil},
-	{domain.Gemini, func(e provider.Env) bool { return e.Config.Gemini.Enabled }, unauthenticated(domain.Gemini)},
 	{domain.Grok, func(e provider.Env) bool { return e.Config.Grok.Enabled }, unauthenticated(domain.Grok)},
 	{domain.PiLocal, preferenceEnabled(domain.PiLocal), unauthenticated(domain.PiLocal)},
 	{domain.Ollama, func(e provider.Env) bool { return e.Config.Ollama.Enabled }, notRunning(domain.Ollama)},

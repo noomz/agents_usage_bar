@@ -98,15 +98,6 @@ func fixtureOpenRouter() ProviderReport {
 	}, false)
 }
 
-func fixtureGemini() ProviderReport {
-	r := okReport(domain.Gemini, "Gemini", domain.UsageSnapshot{
-		ProviderID: domain.Gemini, AsOf: fixtureAsOf, Quota: unitQuota(0.19, 0.81), Raw: map[string]string{"note": domain.DegradedNote},
-		QuotaWindows: []domain.QuotaWindow{window("gemini-2.5-pro", 0.19, after(hour)), window("gemini-2.5-flash", 0.04, after(hour))},
-	}, false)
-	r.Status = domain.Errored(domain.ProviderError{Kind: domain.ErrHTTP, Message: "HTTP 503"})
-	return r
-}
-
 func fixtureGrok() ProviderReport {
 	return ProviderReport{ID: domain.Grok, DisplayName: "Grok", Status: domain.Unauthenticated()}
 }
@@ -144,7 +135,7 @@ func fixtureCustomEngine() ProviderReport {
 
 func richReport() UsageReport {
 	return UsageReport{AsOf: fixtureAsOf, Source: SourceCached, Providers: []ProviderReport{
-		fixtureOpenRouter(), fixtureClaude(), fixtureCodex(), fixtureGemini(), fixtureGrok(),
+		fixtureOpenRouter(), fixtureClaude(), fixtureCodex(), fixtureGrok(),
 		fixtureOllama(), fixtureOllamaCloud(), fixtureLMStudioLlamaCpp(), fixtureLlamaCpp(), fixtureCustomEngine(),
 	}}
 }

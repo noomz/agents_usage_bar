@@ -10,7 +10,7 @@ import Foundation
 /// - Note: CFG-06 anti-feature enforced: NEVER reads shell RC files.
 ///   Detection uses only:
 ///   - Env vars / TOML values already loaded into `AppConfig`
-///   - Credential/settings files under `~/.claude/`, `~/.codex/`, `~/.gemini/`
+///   - Credential/settings files under `~/.claude/`, `~/.codex/`
 ///   - HTTP probes on localhost (Ollama, LM Studio, llama.cpp)
 public enum DetectionResult: Sendable, Equatable {
     /// Signal found — provider will be auto-enabled on first launch (D-11).
@@ -22,7 +22,7 @@ public enum DetectionResult: Sendable, Equatable {
     /// Used for: OpenRouter (no key), llama.cpp (no port configured).
     case notConfigured
     /// FS probes found no credential or settings files.
-    /// Used for: Claude, Codex, Gemini.
+    /// Used for: Claude, Codex.
     case notDetected
 }
 
@@ -30,7 +30,7 @@ public enum DetectionResult: Sendable, Equatable {
 
 /// Runs per-provider detection probes in parallel via `withTaskGroup`.
 ///
-/// - FS-based probes (synchronous): OpenRouter (config key), Claude, Codex, Gemini
+/// - FS-based probes (synchronous): OpenRouter (config key), Claude, Codex
 ///   (credential files).
 /// - HTTP-based probes (async, 2s timeout): Ollama, LM Studio, llama.cpp
 ///   (localhost endpoints via `localhostHTTP`).
@@ -68,7 +68,6 @@ public enum DetectionProbe {
             ? .detected
             : probeClaudeFS(fileManager: fileManager)
         let codexResult = probeCodexFS(fileManager: fileManager)
-        let geminiResult = probeGeminiFS(fileManager: fileManager)
         let antigravityResult: DetectionResult = AntigravityCLI.discover(fileManager: fileManager)?.hasLogin == true
             ? .detected : .notDetected
         let grokResult = probeGrok(config: config, fileManager: fileManager)
@@ -104,8 +103,6 @@ public enum DetectionProbe {
             // 3. Codex — pre-computed synchronous result
             group.addTask { (.codex, codexResult) }
 
-            // 4. Gemini — pre-computed synchronous result
-            group.addTask { (.gemini, geminiResult) }
             group.addTask { (.antigravity, antigravityResult) }
 
             group.addTask { (.grok, grokResult) }
@@ -160,7 +157,7 @@ public enum DetectionProbe {
     // MARK: - FS probe helpers (synchronous)
     //
     // CFG-06: None of these helpers read shell RC files.
-    // All reads are limited to ~/.claude/, ~/.codex/, ~/.gemini/ paths.
+    // All reads are limited to ~/.claude/, ~/.codex/ paths.
 
     private static func probeClaudeFS(fileManager: FileManager) -> DetectionResult {
         let home = fileManager.homeDirectoryForCurrentUser.path
@@ -184,21 +181,6 @@ public enum DetectionProbe {
             return .detected
         }
         return .notDetected
-    }
-
-    private static func probeGeminiFS(fileManager: FileManager) -> DetectionResult {
-        let home = fileManager.homeDirectoryForCurrentUser.path
-        // Gemini requires BOTH the OAuth credentials file AND the settings gate
-        let credsPath = home + "/.gemini/oauth_creds.json"
-        let settingsPath = home + "/.gemini/settings.json"
-        guard fileManager.fileExists(atPath: credsPath) else { return .notDetected }
-        // GeminiSettingsGate checks security.auth.selectedType == "oauth-personal"
-        // (RESEARCH correction #2: nested keypath, not flat)
-        guard GeminiSettingsGate.isOAuthPersonal(
-            settingsPath: URL(fileURLWithPath: settingsPath),
-            fileManager: fileManager
-        ) else { return .notDetected }
-        return .detected
     }
 
     private static func probePiLocalFS(fileManager: FileManager) -> DetectionResult {

@@ -32,15 +32,6 @@ struct ProviderDashboardURLTests {
         #expect(url?.absoluteString == "https://platform.openai.com/usage")
     }
 
-    @Test("gemini -> https://aistudio.google.com/u/0/usage (must include /u/0/)")
-    func gemini_mapsToAIStudioUsage_pinsFirstAccount() {
-        let url = ProviderDashboardURL.lookup(.gemini)
-        #expect(url?.absoluteString == "https://aistudio.google.com/u/0/usage")
-        // D-14 / RESEARCH §"Dashboard URLs": the /u/0/ pin is critical so the
-        // dashboard does not land the user on Google's account-picker page.
-        #expect(url?.path.contains("/u/0/") == true)
-    }
-
     @Test("grok -> https://grok.com/?_s=usage")
     func grok_mapsToUsageDashboard() {
         let url = ProviderDashboardURL.lookup(.grok)
@@ -82,7 +73,7 @@ struct ProviderDashboardURLTests {
 
     @Test("every mapped URL uses scheme = https (Hardened Runtime + ATS)")
     func allURLs_areHTTPS() {
-        let providers: [ProviderID] = [.openrouter, .claude, .codex, .gemini, .grok, .ollamaCloud]
+        let providers: [ProviderID] = [.openrouter, .claude, .codex, .grok, .ollamaCloud]
         for p in providers {
             let url = ProviderDashboardURL.lookup(p)
             #expect(url?.scheme == "https", "\(p.rawValue) must be https-only")
@@ -91,7 +82,7 @@ struct ProviderDashboardURLTests {
 
     @Test("every mapped URL has a non-empty host")
     func allURLs_haveNonEmptyHost() {
-        let providers: [ProviderID] = [.openrouter, .claude, .codex, .gemini, .grok, .ollamaCloud]
+        let providers: [ProviderID] = [.openrouter, .claude, .codex, .grok, .ollamaCloud]
         for p in providers {
             let url = ProviderDashboardURL.lookup(p)
             #expect((url?.host ?? "").isEmpty == false, "\(p.rawValue) must have a host")

@@ -35,7 +35,6 @@ This minimal posture maps to **REL-09** in [`REQUIREMENTS.md`](../.planning/REQU
    - Anthropic (`api.anthropic.com`) — Claude OAuth `/api/oauth/usage`.
    - OpenAI / Codex (`chatgpt.com` backend) — Codex bearer-based usage fallback when no recent rollout file exists.
    - OpenRouter (`openrouter.ai`) — `/api/v1/credits`, `/api/v1/key`.
-   - Google Gemini (`cloudcode-pa.googleapis.com`, `oauth2.googleapis.com`) — quota retrieval + token refresh.
 
 2. **Localhost LLM runtimes.** The app probes optional local LLM servers — Ollama (`http://localhost:11434`), LM Studio (`http://localhost:1234` by default), llama.cpp / llamafile (port from `config.toml`). These calls are outbound HTTP and go through the same network-client entitlement.
 
@@ -49,7 +48,7 @@ This minimal posture maps to **REL-09** in [`REQUIREMENTS.md`](../.planning/REQU
 
 **What it grants:** App Transport Security normally forbids cleartext HTTP. This flag relaxes ATS **only for local-network hostnames** (`localhost`, `*.local`, link-local addresses, and unqualified hostnames). HTTPS requirements remain unchanged for any other destination.
 
-**Why it is required:** Ollama, LM Studio, and llama.cpp all bind to `http://localhost:<port>` by default and do not terminate TLS. Without `NSAllowsLocalNetworking`, every localhost probe would fail with an ATS policy error. Remote calls (Anthropic, OpenRouter, Codex, Gemini) continue to require valid HTTPS — this flag does **not** lower their security posture.
+**Why it is required:** Ollama, LM Studio, and llama.cpp all bind to `http://localhost:<port>` by default and do not terminate TLS. Without `NSAllowsLocalNetworking`, every localhost probe would fail with an ATS policy error. Remote calls (Anthropic, OpenRouter, Codex) continue to require valid HTTPS — this flag does **not** lower their security posture.
 
 **Alternatives considered (and rejected):**
 
@@ -64,7 +63,6 @@ This minimal posture maps to **REL-09** in [`REQUIREMENTS.md`](../.planning/REQU
 
 - `~/.claude/projects/**/*.jsonl` — Claude transcript history
 - `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, `~/.codex/auth.json` — Codex rollout files and OAuth credentials
-- `~/.gemini/oauth_creds.json`, `~/.gemini/settings.json` — Gemini OAuth credentials
 - `~/.config/agents-usage-bar/config.toml` — the app's own config file
 - `~/.ccs/...` — `ccs` (Claude Code Subsystem) instance roots
 

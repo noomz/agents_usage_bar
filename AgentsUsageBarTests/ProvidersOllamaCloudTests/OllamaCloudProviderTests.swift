@@ -451,7 +451,7 @@ struct OllamaCloudRegistrationTests {
         let base = AppConfig.defaults
         let config = AppConfig(
             refreshInterval: base.refreshInterval, threshold: base.threshold, openrouter: base.openrouter,
-            codex: base.codex, gemini: base.gemini, grok: base.grok, ollama: base.ollama,
+            codex: base.codex, grok: base.grok, ollama: base.ollama,
             ollamaCloud: cloud, lmstudio: base.lmstudio, llamacpp: base.llamacpp, engines: []
         )
         return ProviderRegistryFactory.build(

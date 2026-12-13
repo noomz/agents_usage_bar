@@ -86,6 +86,19 @@ struct CLIUsageSessionTests {
         #expect(cache.saves == 0)
     }
 
+    @Test("cached view drops a retired provider (gemini)")
+    func cachedDropsRetired() async {
+        let retired = ProviderID(rawValue: "gemini")
+        let cache = MemCache()
+        cache.stored = [
+            retired: ProviderState.placeholder(providerID: retired, displayName: "Gemini"),
+            .codex: ProviderState.placeholder(providerID: .codex, displayName: "Codex"),
+        ]
+        let session = CLIUsageSession(providers: [], cache: cache)
+        let report = await session.fetch(filter: .all, cached: true, now: Date())
+        #expect(report.providers.map(\.id) == [.codex])
+    }
+
     @Test("filter one provider")
     func filterOne() async {
         let now = Date()
@@ -111,23 +124,23 @@ struct CLIUsageSessionTests {
     func fetchErrorKeepsCache() async {
         let now = Date()
         let prior = UsageSnapshot(
-            providerID: .gemini, asOf: now, tokensToday: nil,
+            providerID: .codex, asOf: now, tokensToday: nil,
             costTodayUSD: nil, balanceUSD: nil,
             quota: Quota(used: 0.4, limit: 1, remaining: 0.6),
             raw: ["note": ThresholdEngine.degradedTag]
         )
         let cached = ProviderState(
-            id: .gemini, displayName: "Gemini",
+            id: .codex, displayName: "Codex",
             snapshot: prior, status: .ok(lastSuccess: now), lastSuccess: now
         )
         let cache = MemCache()
-        cache.stored = [.gemini: cached]
+        cache.stored = [.codex: cached]
         let provider = FakeUsageProvider(
-            id: .gemini, displayName: "Gemini",
+            id: .codex, displayName: "Codex",
             capabilities: ProviderCapabilities(hasQuota: true, hasCost: false, hasTokens: false, isLocal: false),
             snapshot: prior
         )
-        await provider.setThrow(GeminiOAuthError.notSignedIn)
+        await provider.setThrow(HTTPError(status: 401, message: nil))
         let session = CLIUsageSession(providers: [provider], cache: cache)
         let report = await session.fetch(filter: .all, cached: false, now: now)
         let row = report.providers[0]

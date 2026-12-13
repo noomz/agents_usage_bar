@@ -125,10 +125,10 @@ struct DayRecordMergeTests {
         #expect(metered.accounts[0].costUSD == nil)
         #expect(fold(Self.sample("ollama")).accounts.map(\.billingModel) == [.local])
 
-        var gemini = Self.sample("gemini")
-        gemini.accountInfo = AccountInfo(billingModel: .subscription, plan: "Standard")
-        #expect(fold(gemini).accounts.map(\.label) == ["default"])
-        #expect(fold(gemini).accounts.map(\.plan) == ["Standard"])
+        var antigravity = Self.sample("antigravity")
+        antigravity.accountInfo = AccountInfo(billingModel: .subscription, plan: "Standard")
+        #expect(fold(antigravity).accounts.map(\.label) == ["default"])
+        #expect(fold(antigravity).accounts.map(\.plan) == ["Standard"])
     }
 
     @Test("Claude accounts keep slug keys and labels, plan, billing model, and reported cost (V9, V22, V25)")

@@ -158,9 +158,9 @@ struct NotificationManagerTests {
             displayName: "Codex"
         )
         let d3 = makeDecision(
-            id: "gemini:2026-05-11:warn80",
-            providerID: ProviderID(rawValue: "gemini"),
-            displayName: "Gemini"
+            id: "codex:2026-05-11:warn80",
+            providerID: .codex,
+            displayName: "Codex"
         )
         await manager.schedule([d1, d2, d3])
         #expect(center.addCalls.count == 1)

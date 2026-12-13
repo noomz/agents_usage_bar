@@ -187,30 +187,6 @@ public enum ProviderRegistryFactory {
             registry.append(AntigravityProvider(cli: cli))
         }
 
-        let geminiRegistered: Bool
-        if config.gemini.enabled,
-           GeminiSettingsGate.isOAuthPersonal(),
-           GeminiCredentialLoader().loadCredentials() != nil
-        {
-            let geminiPublicCreds = GeminiCLIPublicCreds.fromEnvironment(ProcessInfo.processInfo.environment)
-            let geminiOAuth = GeminiOAuthClient(
-                http: http,
-                clock: clock,
-                publicCreds: geminiPublicCreds
-            )
-            registry.append(GeminiOAuthProvider(http: http, oauth: geminiOAuth, clock: clock))
-            geminiRegistered = true
-        } else {
-            geminiRegistered = false
-        }
-        if config.gemini.enabled, !geminiRegistered {
-            placeholders.append(PlaceholderSeed(
-                providerID: .gemini,
-                displayName: "Gemini",
-                status: .unauthenticated
-            ))
-        }
-
         let grokRegistered: Bool
         if config.grok.enabled {
             let grokLoader = GrokCredentialLoader()

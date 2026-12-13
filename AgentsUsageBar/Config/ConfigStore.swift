@@ -66,7 +66,6 @@ public final class ConfigStore: @unchecked Sendable {
         let orSection = toml["openrouter"] ?? [:]
         // Plan 03-08 — new per-provider sections.
         let codexSection = toml["codex"] ?? [:]
-        let geminiSection = toml["gemini"] ?? [:]
         let grokSection = toml["grok"] ?? [:]
         // Plan 04-02 — local runtime sections (no env override — port + enable are config knobs).
         let ollamaSection = toml["ollama"] ?? [:]
@@ -186,25 +185,6 @@ public final class ConfigStore: @unchecked Sendable {
         // codex.sessionWindowDays: hard-coded 2 in v1 per 03-CONTEXT
         // "Deferred Ideas — Configurable session_window_days".
         let codexSessionWindowDays = defaults.codex.sessionWindowDays
-
-        // --- Plan 03-08 — gemini section (env > toml > defaults) ---
-
-        // gemini.enabled: TOML only (no env override).
-        let geminiEnabled: Bool
-        if case .bool(let b) = geminiSection["enabled"] {
-            geminiEnabled = b
-        } else {
-            geminiEnabled = defaults.gemini.enabled
-        }
-
-        // gemini.projectIDOverride: env GEMINI_PROJECT_ID ONLY. NOT
-        // credential material — exposed as plain String?.
-        let geminiProjectID: String?
-        if let envProject = env.value(forKey: "GEMINI_PROJECT_ID") {
-            geminiProjectID = envProject
-        } else {
-            geminiProjectID = nil
-        }
 
         // --- grok section ---
         let grokEnabled: Bool
@@ -365,10 +345,6 @@ public final class ConfigStore: @unchecked Sendable {
                 bearerOverride: codexBearer,
                 sessionWindowDays: codexSessionWindowDays
             ),
-            gemini: GeminiConfig(
-                enabled: geminiEnabled,
-                projectIDOverride: geminiProjectID
-            ),
             grok: GrokConfig(
                 enabled: grokEnabled,
                 apiKey: grokAPIKey,
@@ -421,9 +397,6 @@ public final class ConfigStore: @unchecked Sendable {
             ),
             codex: config.codex.withEnabled(
                 prefs.providerEnabled[.codex] ?? config.codex.enabled
-            ),
-            gemini: config.gemini.withEnabled(
-                prefs.providerEnabled[.gemini] ?? config.gemini.enabled
             ),
             grok: config.grok.withEnabled(
                 prefs.providerEnabled[.grok] ?? config.grok.enabled

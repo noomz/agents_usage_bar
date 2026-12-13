@@ -34,6 +34,7 @@ public struct CLIUsageSession {
 
         if cached {
             reports = cachedStates.values
+                .filter { !ProviderID.retired.contains($0.id) } // drop providers this build no longer ships
                 .sorted { $0.id.rawValue < $1.id.rawValue }
                 .map { ProviderReport(state: $0, isLocal: $0.id.isLocalRuntime) }
         } else {

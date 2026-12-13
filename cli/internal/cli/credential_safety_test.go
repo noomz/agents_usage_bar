@@ -27,8 +27,6 @@ func seedExpiredLogins(t *testing.T, h *harness) []credentialFile {
 	expiredMs := strconv.FormatInt(h.Clock.Now().Add(-time.Hour).UnixMilli(), 10)
 	seeds := map[string]string{
 		".claude/.credentials.json": `{"claudeAiOauth":{"accessToken":"a","refreshToken":"r","expiresAt":` + expiredMs + `}}`,
-		".gemini/oauth_creds.json":  `{"access_token":"a","refresh_token":"r","expiry_date":` + expiredMs + `}`,
-		".gemini/settings.json":     `{"security":{"auth":{"selectedType":"oauth-personal"}}}`,
 		".codex/auth.json":          `{"tokens":{"access_token":"a","refresh_token":"r","account_id":"x"}}`,
 		".grok/auth.json":           `{"issuer":{"key":"k","refresh_token":"r"}}`,
 		".pi/agent/auth.json":       `{"xai":{"type":"oauth","access":"a","refresh":"r","expires":` + expiredMs + `}}`,

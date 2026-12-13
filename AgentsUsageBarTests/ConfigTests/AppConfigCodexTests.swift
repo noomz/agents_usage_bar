@@ -2,17 +2,17 @@ import Testing
 @testable import AgentsUsageBar
 import Foundation
 
-// MARK: - AppConfigCodexGeminiTests (Plan 03-08 Task 1)
+// MARK: - AppConfigCodexTests (Plan 03-08 Task 1)
 //
-// Plan 03-08 — verifies the CodexConfig + GeminiConfig structs and their
+// Plan 03-08 — verifies the CodexConfig struct and its
 // defaults inside `AppConfig.defaults`, plus the Secret-wrapping invariant
 // for the optional `CODEX_BEARER_TOKEN` override.
 //
-// Sibling suite `ConfigStoreCodexGeminiTests` covers the env > toml >
-// defaults precedence rules (D-17) for the new [codex] / [gemini] sections.
+// Sibling suite `ConfigStoreCodexTests` covers the env > toml >
+// defaults precedence rules (D-17) for the new [codex] section.
 
-@Suite("AppConfigCodexGeminiTests")
-struct AppConfigCodexGeminiTests {
+@Suite("AppConfigCodexTests")
+struct AppConfigCodexTests {
 
     // MARK: - Defaults (Test 1 & 2)
 
@@ -24,23 +24,15 @@ struct AppConfigCodexGeminiTests {
         #expect(c.bearerOverride == nil)
     }
 
-    @Test("AppConfig.defaults.gemini has enabled=true, no projectID override")
-    func defaults_gemini() {
-        let g = AppConfig.defaults.gemini
-        #expect(g.enabled == true)
-        #expect(g.projectIDOverride == nil)
-    }
-
     // MARK: - Equatable separation (Test 3)
 
-    @Test("AppConfig with both providers disabled is Equatable-different from defaults")
+    @Test("AppConfig with codex disabled is Equatable-different from defaults")
     func disabledConfig_isNotEquatableToDefaults() {
         let disabled = AppConfig(
             refreshInterval: AppConfig.defaults.refreshInterval,
             threshold: AppConfig.defaults.threshold,
             openrouter: AppConfig.defaults.openrouter,
             codex: CodexConfig(enabled: false, bearerOverride: nil, sessionWindowDays: 2),
-            gemini: GeminiConfig(enabled: false, projectIDOverride: nil),
             grok: AppConfig.defaults.grok,
             ollama: AppConfig.defaults.ollama,
             lmstudio: AppConfig.defaults.lmstudio,
@@ -48,7 +40,6 @@ struct AppConfigCodexGeminiTests {
         )
         #expect(disabled != AppConfig.defaults)
         #expect(disabled.codex.enabled == false)
-        #expect(disabled.gemini.enabled == false)
     }
 
     // MARK: - Secret wrapping (Test 4)
@@ -80,7 +71,6 @@ struct AppConfigCodexGeminiTests {
                 enabled: true
             ),
             codex: CodexConfig(enabled: true, bearerOverride: nil, sessionWindowDays: 2),
-            gemini: GeminiConfig(enabled: true, projectIDOverride: nil),
             grok: GrokConfig(
                 enabled: true,
                 apiKey: nil,

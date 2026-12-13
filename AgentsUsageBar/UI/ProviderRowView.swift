@@ -4,9 +4,9 @@ import SwiftUI
 ///
 /// Displays:
 /// - Provider display name (subheadline) with `.help()` tooltip carrying the
-///   `tooltipLabel` (Codex `plan_type` / Gemini tier, D-15 / GEMINI-03)
+///   `tooltipLabel` (Codex `plan_type`, D-15)
 /// - Status dot (ok/stale/error/unauthenticated/disabled) with amber override
-///   when the snapshot is in Gemini's D-11 degraded state
+///   when the snapshot is in the D-11 degraded state
 /// - Today tokens ("—" for nil/cold-launch per D-03)
 /// - Today USD cost ("—" for nil/cold-launch)
 /// - Account balance (omitted when nil)
@@ -47,7 +47,7 @@ public struct ProviderRowView: View {
     /// (Ollama / LM Studio / llama.cpp / custom engines).
     private var isLocal: Bool { state.id.isLocalRuntime }
 
-    /// Plan 03-07 / D-11 — detects Gemini's `"usage-temporarily-unavailable"`
+    /// Plan 03-07 / D-11 — detects a `"usage-temporarily-unavailable"`
     /// degraded snapshot via the canonical `ThresholdEngine.degradedTag`
     /// constant (single-sourced literal per Plan 03-08 STATE #84).
     private var isDegraded: Bool {
@@ -65,7 +65,7 @@ public struct ProviderRowView: View {
                 .padding(.top, 3)
 
             VStack(alignment: .leading, spacing: 4) {
-                // Provider name with D-15 / GEMINI-03 tooltip. Passing ""
+                // Provider name with D-15 tooltip. Passing ""
                 // for the absent case yields no tooltip (SwiftUI suppresses
                 // .help when the argument is empty).
                 Text(state.displayName)
@@ -139,7 +139,7 @@ public struct ProviderRowView: View {
                 // G-01 (UAT 2026-05-18): the countdown reads the soonest
                 // `resetsAt` across all `quotaWindows`. Codex provides
                 // primary+secondary windows (rollout or wham/usage path);
-                // Gemini provides per-model buckets. OpenRouter / Claude
+                // Antigravity provides per-model buckets. OpenRouter / Claude
                 // currently emit no `quotaWindows`, so `resetsText` returns
                 // "Resets —" — preserving the prior literal for those rows.
                 HStack(spacing: 8) {
@@ -418,9 +418,9 @@ private func previewStore() -> AggregateStore {
         .frame(width: 360)
 }
 
-#Preview("ProviderRowView — Gemini degraded (D-11)") {
+#Preview("ProviderRowView — degraded (D-11)") {
     let snapshot = UsageSnapshot(
-        providerID: .gemini,
+        providerID: .codex,
         asOf: .now,
         tokensToday: nil,
         costTodayUSD: nil,
@@ -430,8 +430,8 @@ private func previewStore() -> AggregateStore {
         tooltipLabel: "Free"
     )
     let state = ProviderState(
-        id: .gemini,
-        displayName: "Gemini",
+        id: .codex,
+        displayName: "Codex",
         snapshot: snapshot,
         status: .stale(lastSuccess: .now.addingTimeInterval(-180),
                        error: ProviderError(kind: .http, message: "503")),

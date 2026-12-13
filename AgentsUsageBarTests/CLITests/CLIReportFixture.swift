@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Covers every branch the text renderers take: Claude multi-account with
 /// dual windows, Codex primary/secondary windows, OpenRouter balance
-/// (quota-only), degraded Gemini, an unauthenticated provider with no
+/// (quota-only), an unauthenticated provider with no
 /// snapshot, and local runtimes (running, not running, placeholder, custom
 /// engine, long display name). `asOf` is fixed so reset phrases are stable.
 enum CLIReportFixture {
@@ -15,7 +15,7 @@ enum CLIReportFixture {
 
     static func rich() -> UsageReport {
         UsageReport(asOf: asOf, source: .cached, providers: [
-            openrouter(), claude(), codex(), gemini(), grok(),
+            openrouter(), claude(), codex(), grok(),
             ollama(), ollamaCloud(), lmStudioLlamaCpp(), llamacpp(), customEngine(),
         ])
     }
@@ -92,27 +92,6 @@ enum CLIReportFixture {
             periodSpendUSD: .init(day: Decimal(string: "1.25")!, week: Decimal(string: "8.10")!, month: Decimal(string: "31.40")!)
         )
         return report(.openrouter, "OpenRouter", status: .ok(lastSuccess: asOf), snapshot: snap)
-    }
-
-    static func gemini() -> ProviderReport {
-        let snap = UsageSnapshot(
-            providerID: .gemini,
-            asOf: asOf,
-            tokensToday: nil,
-            costTodayUSD: nil,
-            balanceUSD: nil,
-            quota: Quota(used: 0.19, limit: 1, remaining: 0.81),
-            raw: ["note": ThresholdEngine.degradedTag],
-            quotaWindows: [
-                QuotaWindow(name: "gemini-2.5-pro", utilization: 0.19, resetsAt: asOf.addingTimeInterval(3600)),
-                QuotaWindow(name: "gemini-2.5-flash", utilization: 0.04, resetsAt: asOf.addingTimeInterval(3600)),
-            ]
-        )
-        return report(
-            .gemini, "Gemini",
-            status: .error(ProviderError(kind: .http, message: "HTTP 503")),
-            snapshot: snap
-        )
     }
 
     static func grok() -> ProviderReport {

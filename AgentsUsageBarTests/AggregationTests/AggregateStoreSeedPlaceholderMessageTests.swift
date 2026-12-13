@@ -9,7 +9,7 @@ import Foundation
 //
 // Verifies:
 // - New `placeholderMessage` parameter is threaded to `ProviderState.placeholderMessage`.
-// - Default nil preserves back-compat with Phase 3 callsites (openrouter / claude / codex / gemini).
+// - Default nil preserves back-compat with Phase 3 callsites (openrouter / claude / codex / grok).
 // - The D-04 verbatim string is round-tripped through the store.
 
 @Suite("AggregateStoreSeedPlaceholderMessageTests")
@@ -53,19 +53,19 @@ struct AggregateStoreSeedPlaceholderMessageTests {
 
     @Test @MainActor func seedPlaceholder_phase3CallsitesUnchanged() {
         // Exercise the four Phase 3 patterns (three-arg form only):
-        // openrouter / claude / codex / gemini placeholder seeds compile unchanged
+        // openrouter / claude / codex / grok placeholder seeds compile unchanged
         // and produce nil placeholderMessage — regression invariant.
         let store = makeStore()
 
         store.seedPlaceholder(providerID: .openrouter, displayName: "OpenRouter")
         store.seedPlaceholder(providerID: .claude, displayName: "Claude Code")
         store.seedPlaceholder(providerID: .codex, displayName: "Codex")
-        store.seedPlaceholder(providerID: .gemini, displayName: "Gemini")
+        store.seedPlaceholder(providerID: .grok, displayName: "Grok")
 
         #expect(store.providers[.openrouter]?.placeholderMessage == nil)
         #expect(store.providers[.claude]?.placeholderMessage == nil)
         #expect(store.providers[.codex]?.placeholderMessage == nil)
-        #expect(store.providers[.gemini]?.placeholderMessage == nil)
+        #expect(store.providers[.grok]?.placeholderMessage == nil)
     }
 
     @Test @MainActor func seedPlaceholder_statusDefaultsToUnauthenticated() {

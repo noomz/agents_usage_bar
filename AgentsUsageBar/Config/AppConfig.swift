@@ -15,8 +15,6 @@ public struct AppConfig: Sendable, Equatable {
     public let openrouter: OpenRouterConfig
     /// Per-provider configuration for OpenAI Codex (Plan 03-08 — CODEX-01..04).
     public let codex: CodexConfig
-    /// Per-provider configuration for Google Gemini OAuth-personal (Plan 03-08 — GEMINI-02..04).
-    public let gemini: GeminiConfig
     /// Per-provider configuration for xAI Grok Build TUI billing.
     public let grok: GrokConfig
     /// Per-provider configuration for Ollama localhost runtime (Plan 04-02 — LOCAL-01).
@@ -37,7 +35,6 @@ public struct AppConfig: Sendable, Equatable {
         threshold: Double,
         openrouter: OpenRouterConfig,
         codex: CodexConfig,
-        gemini: GeminiConfig,
         grok: GrokConfig,
         ollama: OllamaConfig,
         ollamaCloud: OllamaCloudConfig = .defaults,
@@ -50,7 +47,6 @@ public struct AppConfig: Sendable, Equatable {
         self.threshold = threshold
         self.openrouter = openrouter
         self.codex = codex
-        self.gemini = gemini
         self.grok = grok
         self.ollama = ollama
         self.ollamaCloud = ollamaCloud
@@ -77,10 +73,6 @@ public struct AppConfig: Sendable, Equatable {
             enabled: true,
             bearerOverride: nil,
             sessionWindowDays: 2
-        ),
-        gemini: GeminiConfig(
-            enabled: true,
-            projectIDOverride: nil
         ),
         grok: GrokConfig(
             enabled: true,
@@ -240,46 +232,6 @@ extension CodexConfig {
     /// Plan 05-02: used by `ConfigStore.load(preferences:)` to apply UserDefaults overlay (D-02).
     func withEnabled(_ enabled: Bool) -> CodexConfig {
         CodexConfig(enabled: enabled, bearerOverride: bearerOverride, sessionWindowDays: sessionWindowDays)
-    }
-}
-
-// MARK: - GeminiConfig (Plan 03-08)
-
-/// Per-provider configuration for Google Gemini OAuth-personal (GEMINI-02..04).
-///
-/// Plan 03-08 adds the `[gemini]` TOML section + the `GEMINI_PROJECT_ID`
-/// env override. Composition root (`AppDependencies.makeProduction`) consults
-/// `enabled` to decide whether to register `GeminiOAuthProvider` at all; the
-/// settings-gate check (`GeminiSettingsGate.isOAuthPersonal()`) is the second
-/// gate that must also pass before the provider registers.
-///
-/// `projectIDOverride` lets advanced users bypass the loadCodeAssist project
-/// capture by pinning a known Cloud project ID via env. It is NOT credential
-/// material — exposed as plain `String?` (not `Secret`).
-public struct GeminiConfig: Sendable, Equatable {
-    /// Whether the Gemini provider is enabled. Default: `true`.
-    /// Set to `false` via `[gemini] enabled = false` in `config.toml`.
-    public let enabled: Bool
-
-    /// Optional Cloud project ID override (env `GEMINI_PROJECT_ID`). Bypasses
-    /// the v1internal:loadCodeAssist project-capture flow. NOT credential
-    /// material — exposed as plain `String?`.
-    public let projectIDOverride: String?
-
-    public init(
-        enabled: Bool,
-        projectIDOverride: String?
-    ) {
-        self.enabled = enabled
-        self.projectIDOverride = projectIDOverride
-    }
-}
-
-extension GeminiConfig {
-    /// Returns a copy of this config with the `enabled` flag replaced.
-    /// Plan 05-02: used by `ConfigStore.load(preferences:)` to apply UserDefaults overlay (D-02).
-    func withEnabled(_ enabled: Bool) -> GeminiConfig {
-        GeminiConfig(enabled: enabled, projectIDOverride: projectIDOverride)
     }
 }
 

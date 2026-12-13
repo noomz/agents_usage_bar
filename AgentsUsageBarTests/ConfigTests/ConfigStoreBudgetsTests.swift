@@ -41,7 +41,7 @@ struct ConfigStoreBudgetsTests {
 
     @Test("zero, negative, non-number, and non-cost-reporting keys are no budget")
     func ignoresInvalid() throws {
-        let toml = "[budgets]\ntotal_usd = 0\nclaude_usd = -5\ncodex_usd = \"ten\"\ngemini_usd = 10\n"
+        let toml = "[budgets]\ntotal_usd = 0\nclaude_usd = -5\ncodex_usd = \"ten\"\nantigravity_usd = 10\n"
         #expect(try store(toml: toml).load().budgets == .none)
     }
 

@@ -100,6 +100,9 @@ func (s Session) Fetch(ctx context.Context, filter ProviderFilter, cached bool, 
 		source = SourceCached
 		states := make([]domain.ProviderState, 0, len(cachedStates))
 		for _, st := range cachedStates {
+			if _, known := domain.NamedProvider(string(st.ID)); !known {
+				continue // a provider this build no longer ships
+			}
 			states = append(states, st)
 		}
 		sort.Slice(states, func(i, j int) bool { return states[i].ID < states[j].ID })
