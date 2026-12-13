@@ -104,6 +104,19 @@ struct HistoryExportRendererTests {
         #expect(disabled["gaps"] as? [String] == [])
     }
 
+    @Test("a retired provider keeps its records but is never a gap")
+    func retiredProviderIsNeverAGap() throws {
+        var history = Self.history
+        var retired = history[0].records[0]
+        retired.provider = ProviderID(rawValue: "gemini")
+        history[0].records.append(retired)
+        let text = try HistoryExportRenderer.json(history, scope: try scope(), exportedAt: Self.exportedAt)
+        let all = days(try JSONSerialization.jsonObject(with: Data(text.utf8)) as! [String: Any])
+        let firstRecords = all.first?["records"] as? [[String: Any]] ?? []
+        #expect(firstRecords.contains { $0["provider"] as? String == "gemini" })
+        #expect(all.last?["gaps"] as? [String] == ["claude"])
+    }
+
     @Test("a range key without a file has a null zone and every seen provider as a gap")
     func missingDayFile() throws {
         let range = try StatsRange.resolve(today: "2026-03-15", days: 3, since: nil, until: nil).get()

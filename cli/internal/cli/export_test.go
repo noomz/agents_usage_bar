@@ -116,6 +116,20 @@ func strs(v any) string {
 	return strings.Join(out, ",")
 }
 
+func TestRetiredProvidersAreNeverGaps(t *testing.T) {
+	days := exportHistory()
+	retired := days[0].Records[0]
+	retired.Provider = "gemini"
+	days[0].Records = append(days[0].Records, retired)
+	all := exportedDays(parseExport(t, days, exportScopeOf(t, 7)))
+	if recordOf(t, all[0], "gemini") == nil {
+		t.Error("the retired provider's saved record must still export")
+	}
+	if got := strs(all[len(all)-1]["gaps"]); got != "claude" {
+		t.Error(got)
+	}
+}
+
 func TestGaps(t *testing.T) {
 	all := exportedDays(parseExport(t, exportHistory(), exportScopeOf(t, 7)))
 	if got := strs(all[len(all)-1]["gaps"]); got != "claude" {
