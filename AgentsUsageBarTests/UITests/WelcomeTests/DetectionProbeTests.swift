@@ -57,8 +57,6 @@ struct DetectionProbeTests {
         #expect(results[.codex] == .detected)
     }
 
-    // MARK: - Gemini
-
     @Test func grok_detected_whenAuthJsonExists() async throws {
         let tmpDir = try makeTempDir()
         defer { try? FileManager.default.removeItem(at: tmpDir) }
@@ -84,27 +82,6 @@ struct DetectionProbeTests {
             fileManager: fm
         )
         #expect(results[.grok] == .notDetected)
-    }
-
-    @Test func gemini_detected_whenCredsAndSettingsPresent() async throws {
-        let tmpDir = try makeTempDir()
-        defer { try? FileManager.default.removeItem(at: tmpDir) }
-        let geminiDir = tmpDir.appendingPathComponent(".gemini", isDirectory: true)
-        try FileManager.default.createDirectory(at: geminiDir, withIntermediateDirectories: true)
-        // Write oauth_creds.json
-        let credsPath = geminiDir.appendingPathComponent("oauth_creds.json")
-        try Data("{}".utf8).write(to: credsPath)
-        // Write settings.json with nested oauth-personal (RESEARCH correction #2)
-        let settings = """
-        {"security":{"auth":{"selectedType":"oauth-personal"}}}
-        """
-        let settingsPath = geminiDir.appendingPathComponent("settings.json")
-        try Data(settings.utf8).write(to: settingsPath)
-        let fm = FakeHomeFileManager(homeDir: tmpDir)
-        let config = makeConfig(openrouterKey: nil)
-        let http = makeStubHTTP(status: 500)
-        let results = await DetectionProbe.probeAll(config: config, localhostHTTP: http, fileManager: fm)
-        #expect(results[.gemini] == .detected)
     }
 
     // MARK: - Ollama HTTP probes
@@ -200,7 +177,7 @@ struct DetectionProbeTests {
             threshold: base.threshold,
             openrouter: base.openrouter,
             codex: base.codex,
-            gemini: base.gemini,
+           
             grok: base.grok,
             ollama: base.ollama,
             ollamaCloud: OllamaCloudConfig(
@@ -225,7 +202,7 @@ struct DetectionProbeTests {
             let base = makeConfig(openrouterKey: nil)
             let config = AppConfig(
                 refreshInterval: base.refreshInterval, threshold: base.threshold, openrouter: base.openrouter,
-                codex: base.codex, gemini: base.gemini, grok: base.grok, ollama: base.ollama,
+                codex: base.codex, grok: base.grok, ollama: base.ollama,
                 ollamaCloud: OllamaCloudConfig(enabled: true, apiKey: Secret("fake-ollama-key"),
                                                apiKeySource: source, billingDay: nil),
                 lmstudio: base.lmstudio, llamacpp: base.llamacpp
@@ -239,7 +216,7 @@ struct DetectionProbeTests {
         let base = makeConfig(openrouterKey: nil)
         let config = AppConfig(
             refreshInterval: base.refreshInterval, threshold: base.threshold, openrouter: base.openrouter,
-            codex: base.codex, gemini: base.gemini, grok: base.grok, ollama: base.ollama,
+            codex: base.codex, grok: base.grok, ollama: base.ollama,
             ollamaCloud: OllamaCloudConfig(enabled: false, apiKey: Secret("fake-ollama-key"),
                                            apiKeySource: .env, billingDay: nil),
             lmstudio: base.lmstudio, llamacpp: base.llamacpp
@@ -292,7 +269,6 @@ private func makeConfig(
             enabled: true
         ),
         codex: CodexConfig(enabled: true, bearerOverride: nil, sessionWindowDays: 2),
-        gemini: GeminiConfig(enabled: true, projectIDOverride: nil),
         grok: AppConfig.defaults.grok,
         ollama: OllamaConfig(enabled: true),
         lmstudio: LMStudioConfig(enabled: true, port: lmstudioPort),

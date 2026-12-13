@@ -32,13 +32,9 @@ public struct ThresholdEngine: Sendable {
     /// figures are cached / dimmed and threshold notifications MUST NOT fire
     /// for it on this poll. The next non-degraded poll re-applies normal
     /// band-transition rules (see `decisions(for:now:snoozedUntilDay:lastBands:)`
-    /// doc comment). Plan 03-06's `GeminiOAuthProvider` (and any future
-    /// provider that adopts the degraded-UX convention) stamps `raw["note"]`
+    /// doc comment). Any provider that adopts the degraded-UX convention stamps `raw["note"]`
     /// with this exact constant; downstream UI (Plan 03-07) keys on it for
     /// the "Updated Xm ago — usage temporarily unavailable" subtitle.
-    ///
-    /// Mirrors `GeminiOAuthProvider.degradedNote` — both sites reference
-    /// this constant to keep the literal DRY across the codebase.
     public static let degradedTag = "usage-temporarily-unavailable"
 
     public init(warningFraction: Double = 0.80, dayKeys: DayKeyOwner = DayKeyOwner()) {
@@ -86,7 +82,7 @@ public struct ThresholdEngine: Sendable {
     ///
     /// Algorithm (NOTIF-02 + NOTIF-05 + default decision #2 + Plan 03-08 D-11):
     /// 0. **D-11 (Plan 03-08):** drop any snapshot whose `raw["note"] == degradedTag`
-    ///    BEFORE processing. This is the GeminiOAuthProvider degraded-UX gate —
+    ///    BEFORE processing. This is the degraded-UX gate —
     ///    notifications must not fire while a provider reports stale cached values.
     ///    Cross-poll tracking is unaffected: the FSM persistence in
     ///    `AggregateStore.fireThresholdNotificationsIfNeeded` only records a band

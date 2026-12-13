@@ -148,7 +148,7 @@ struct ResetEngineTests {
         #expect(evaluate(snaps: [snap], previous: [prev96], warningFraction: 0.95).count == 1)
     }
 
-    @Test("Codex primary and Gemini model names fire")
+    @Test("Codex primary and Antigravity model names fire")
     func otherProviders() {
         let prevCodex = sample(id: .codex, name: "primary", used: 0.90, remaining: 60)
         let snapCodex = snapshot(id: .codex, windows: [window("primary", used: 0.10, remaining: 5 * 3600)])
@@ -156,15 +156,15 @@ struct ResetEngineTests {
         #expect(codex.count == 1)
         #expect(codex[0].id.contains(":reset:primary:"))
 
-        let prevGemini = sample(id: .gemini, name: "gemini-2.5-pro", used: 0.88, remaining: 60)
-        let snapGemini = snapshot(
-            id: .gemini,
-            windows: [window("gemini-2.5-pro", used: 0.01, remaining: 3600)]
+        let prevAntigravity = sample(id: .antigravity, name: "model-pro", used: 0.88, remaining: 60)
+        let snapAntigravity = snapshot(
+            id: .antigravity,
+            windows: [window("model-pro", used: 0.01, remaining: 3600)]
         )
-        let gemini = evaluate(snaps: [snapGemini], previous: [prevGemini])
-        #expect(gemini.count == 1)
-        #expect(gemini[0].id.contains(":reset:gemini-2.5-pro:"))
-        #expect(gemini[0].title.contains("gemini-2.5-pro"))
+        let antigravity = evaluate(snaps: [snapAntigravity], previous: [prevAntigravity])
+        #expect(antigravity.count == 1)
+        #expect(antigravity[0].id.contains(":reset:model-pro:"))
+        #expect(antigravity[0].title.contains("model-pro"))
     }
 
     // MARK: - Gates

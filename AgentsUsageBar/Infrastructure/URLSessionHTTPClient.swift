@@ -118,7 +118,7 @@ public final class URLSessionHTTPClient: HTTPClient, @unchecked Sendable {
 
     // MARK: - HTTPClient POST conformance
 
-    /// `application/x-www-form-urlencoded` POST — Gemini OAuth refresh.
+    /// `application/x-www-form-urlencoded` POST (OAuth refresh).
     ///
     /// SEC-02: the request body contains a long-lived refresh_token; the
     /// log line carries only `url.path` + status, never the body.
@@ -158,7 +158,7 @@ public final class URLSessionHTTPClient: HTTPClient, @unchecked Sendable {
         }
 
         // Plan 03-05: response decoders that use `postFormURLEncoded`
-        // (currently only `GeminiTokenRefreshResponse`) declare explicit
+        // declare explicit
         // snake_case `CodingKeys`. A `convertFromSnakeCase` strategy would
         // pre-rewrite the JSON keys to camelCase before key lookup and
         // miss the explicit `"access_token"` mapping. Plain `JSONDecoder()`
@@ -182,14 +182,11 @@ public final class URLSessionHTTPClient: HTTPClient, @unchecked Sendable {
         )
     }
 
-    /// Bearer-authenticated JSON POST — Plan 03-06 entry point for the
-    /// Gemini `v1internal` calls.
+    /// Bearer-authenticated JSON POST — Plan 03-06 entry point.
     ///
     /// Plan 03-06 invariant: the body uses **plain JSON encoding** (no
-    /// `convertToSnakeCase` strategy). The Gemini `v1internal:loadCodeAssist`
-    /// endpoint requires camelCase keys (`ideType`, `pluginType`) in the
-    /// request body. The `.convertToSnakeCase` strategy would rewrite
-    /// those to `ide_type` / `plugin_type` (which the API rejects).
+    /// `convertToSnakeCase` strategy). Endpoints that require camelCase keys in the
+    /// request body need this: the `.convertToSnakeCase` strategy would rewrite them.
     /// Plain encoding preserves the explicit CodingKey strings.
     public func postJSON<Body: Encodable & Sendable, T: Decodable & Sendable>(
         _ url: URL,
@@ -247,7 +244,7 @@ public final class URLSessionHTTPClient: HTTPClient, @unchecked Sendable {
             throw HTTPError(status: status, message: nil)
         }
 
-        // Gemini quota/tier responses declare explicit snake_case
+        // Quota/tier responses declare explicit snake_case
         // CodingKeys (matches Codex / Plan 03-05 precedent). Plain
         // JSONDecoder reads them correctly; a convertFromSnakeCase
         // strategy would clobber the explicit mappings — same trap as

@@ -160,9 +160,16 @@ func TestSecretsComeOnlyFromAllowedSources(t *testing.T) {
 	if a.Codex.BearerOverride != nil || a.Grok.APIKey != nil {
 		t.Error("TOML must not supply env-only credentials")
 	}
-	a = load(t, map[string]string{"CODEX_BEARER_TOKEN": "b", "XAI_API_KEY": "x", "GEMINI_PROJECT_ID": "p"}, "")
-	if a.Codex.BearerOverride.Reveal() != "b" || a.Grok.APIKey.Reveal() != "x" || *a.Gemini.ProjectIDOverride != "p" {
+	a = load(t, map[string]string{"CODEX_BEARER_TOKEN": "b", "XAI_API_KEY": "x"}, "")
+	if a.Codex.BearerOverride.Reveal() != "b" || a.Grok.APIKey.Reveal() != "x" {
 		t.Errorf("%+v", a)
+	}
+}
+
+func TestRetiredGeminiSectionIsIgnored(t *testing.T) {
+	a := load(t, map[string]string{"GEMINI_PROJECT_ID": "p"}, "[gemini]\nenabled = false\nproject_id = \"x\"\n[codex]\nenabled = false\n")
+	if a.Codex.Enabled {
+		t.Errorf("sections after [gemini] must still parse: %+v", a)
 	}
 }
 
@@ -240,12 +247,12 @@ func TestPreferencesOverlay(t *testing.T) {
 	a := load(t, nil, toml).WithPreferences(prefs(settings.Memory{
 		settings.KeyRefreshInterval:                                     "1m",
 		settings.KeyThreshold:                                           0.7,
-		settings.KeyProviderEnabled(domain.Gemini):                      false,
+		settings.KeyProviderEnabled(domain.Grok):                        false,
 		settings.KeyProviderEnabled(domain.LMStudioLlamaCpp):            false,
 		settings.KeyBudget(domain.BudgetTotal):                          float64(20),
 		settings.KeyBudget(domain.BudgetScope{Provider: domain.Claude}): float64(0),
 	}))
-	if a.RefreshInterval != "1m" || a.Threshold != 0.7 || a.Gemini.Enabled {
+	if a.RefreshInterval != "1m" || a.Threshold != 0.7 || a.Grok.Enabled {
 		t.Errorf("%+v", a)
 	}
 	if !a.Codex.Enabled {

@@ -84,9 +84,9 @@ struct PaceEngineTests {
         #expect(PaceWindowDuration.seconds(forName: "weekly") == 7 * 86400.0)
     }
 
-    @Test("duration: gemini model ids and billing do not parse as hours")
+    @Test("duration: model ids and billing do not parse as hours")
     func duration_unknownNames() {
-        #expect(PaceWindowDuration.seconds(forName: "gemini-2.5-pro") == nil)
+        #expect(PaceWindowDuration.seconds(forName: "model-pro") == nil)
         #expect(PaceWindowDuration.seconds(forName: "billing") == nil)
         #expect(PaceWindowDuration.seconds(forName: "") == nil)
     }
@@ -129,11 +129,11 @@ struct PaceEngineTests {
         #expect(result[0].id == "codex:2026-09-09:pace:primary")
     }
 
-    @Test("A: unknown-length window (Gemini model) does not fire from A alone")
+    @Test("A: unknown-length window (model name) does not fire from A alone")
     func windowPace_unknownLength_noA() {
         let snap = snapshot(
-            id: .gemini,
-            windows: [window("gemini-2.5-pro", used: 0.80, remaining: 3600)]
+            id: .antigravity,
+            windows: [window("model-pro", used: 0.80, remaining: 3600)]
         )
         #expect(evaluate(snaps: [snap]).isEmpty)
     }
@@ -143,33 +143,33 @@ struct PaceEngineTests {
     @Test("B: 8% jump in 90s with hours remaining fires even without known length")
     func recentStream_spike_fires() {
         let prev = PaceSample(
-            providerID: .gemini,
-            windowName: "gemini-2.5-pro",
+            providerID: .antigravity,
+            windowName: "model-pro",
             utilization: 0.20,
             asOf: Self.now.addingTimeInterval(-90)
         )
         let snap = snapshot(
-            id: .gemini,
-            windows: [window("gemini-2.5-pro", used: 0.28, remaining: 4 * 3600)]
+            id: .antigravity,
+            windows: [window("model-pro", used: 0.28, remaining: 4 * 3600)]
         )
         let result = evaluate(snaps: [snap], previous: [prev])
         #expect(result.count == 1)
-        #expect(result[0].id.contains(":pace:gemini-2.5-pro"))
-        #expect(result[0].providerID == .gemini)
+        #expect(result[0].id.contains(":pace:model-pro"))
+        #expect(result[0].providerID == .antigravity)
     }
 
     @Test("B: 2% jitter is below the 3% floor")
     func recentStream_jitter_silent() {
         let prev = PaceSample(
-            providerID: .gemini,
-            windowName: "gemini-2.5-pro",
+            providerID: .antigravity,
+            windowName: "model-pro",
             utilization: 0.20,
             asOf: Self.now.addingTimeInterval(-90)
         )
         // Unknown-length window: A cannot fire. Δu=0.02 is below the 3% B floor.
         let snap = snapshot(
-            id: .gemini,
-            windows: [window("gemini-2.5-pro", used: 0.22, remaining: 4 * 3600)]
+            id: .antigravity,
+            windows: [window("model-pro", used: 0.22, remaining: 4 * 3600)]
         )
         #expect(evaluate(snaps: [snap], previous: [prev]).isEmpty)
     }

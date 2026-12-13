@@ -57,7 +57,6 @@ struct LocalEngineRegistrationTests {
             threshold: config.threshold,
             openrouter: config.openrouter,
             codex: config.codex,
-            gemini: config.gemini,
             grok: config.grok,
             ollama: config.ollama,
             lmstudio: config.lmstudio,

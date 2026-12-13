@@ -61,14 +61,9 @@ struct ProviderRowViewDashboardButtonTests {
         if let url = ProviderDashboardURL.lookup(.codex) {
             env.openDashboardURL(url)
         }
-        // Gemini row -> https://aistudio.google.com/u/0/usage
-        if let url = ProviderDashboardURL.lookup(.gemini) {
-            env.openDashboardURL(url)
-        }
 
         #expect(recorder.recorded == [
             URL(string: "https://platform.openai.com/usage")!,
-            URL(string: "https://aistudio.google.com/u/0/usage")!
         ])
     }
 

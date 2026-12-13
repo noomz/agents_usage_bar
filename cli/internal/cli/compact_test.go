@@ -16,17 +16,6 @@ func TestEmptyLiveSaysNoProviders(t *testing.T) {
 	}
 }
 
-func TestShortGeminiModel(t *testing.T) {
-	for in, want := range map[string]string{
-		"gemini-2.5-pro": "2.5-pro", "gemini-2.5-flash": "2.5-flash", "gemini-2.5-flash-lite": "2.5-lite",
-		"custom-model": "custom-model", "gemini-": "gemini-",
-	} {
-		if got := shortGeminiModel(in); got != want {
-			t.Errorf("%s: %s", in, got)
-		}
-	}
-}
-
 func TestAllDisabledSaysNoProviders(t *testing.T) {
 	p := fixtureCodex()
 	p.Status = domain.Disabled()
@@ -52,7 +41,7 @@ func TestHeaderCounts(t *testing.T) {
 	if got[0] != "today $273.93 spent · 233.6M tok · 05:20" {
 		t.Error(got[0])
 	}
-	if got[1] != "1 at ≥80% · 2 at 50–79% · 2 unavailable" {
+	if got[1] != "1 at ≥80% · 2 at 50–79% · 1 unavailable" {
 		t.Error(got[1])
 	}
 }
@@ -60,7 +49,7 @@ func TestHeaderCounts(t *testing.T) {
 func TestRowsFollowKnownOrder(t *testing.T) {
 	text := compact(richReport(), ViewUsage, false, nil)
 	last := -1
-	for _, name := range []string{"OpenRouter", "Claude", "Codex", "Gemini", "Grok", "local"} {
+	for _, name := range []string{"OpenRouter", "Claude", "Codex", "Grok", "local"} {
 		i := strings.Index(text, name)
 		if i <= last {
 			t.Errorf("%s out of order", name)

@@ -16,7 +16,7 @@ import SwiftUI
 /// the alpha changes so the user notices the data is older than expected.
 ///
 /// Plan 03-07 (D-11): the `forceAmber` flag overrides the semantic status
-/// colour with `.orange` so Gemini's "usage-temporarily-unavailable" snapshot
+/// colour with `.orange` so a "usage-temporarily-unavailable" snapshot
 /// (Plan 03-06) renders as an amber dot rather than red — the v1internal
 /// endpoint is documented unstable; red would be false alarm fatigue. The
 /// stale dimming still composes on top of the amber tint.
@@ -62,7 +62,7 @@ public struct StatusDot: View {
             return .gray.opacity(0.4)  // .disabled already encodes its own dim
         }
         // Plan 03-07 (D-11): forceAmber overrides the semantic colour so the
-        // degraded UX (Gemini "usage-temporarily-unavailable") renders amber
+        // degraded UX ("usage-temporarily-unavailable") renders amber
         // rather than red/green/yellow.
         let resolved: Color = forceAmber ? .orange : base
         // UI-08: stale dimming composes on top.

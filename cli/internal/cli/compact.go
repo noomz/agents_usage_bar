@@ -312,22 +312,7 @@ func windowLabel(w domain.QuotaWindow, p ProviderReport, snap domain.UsageSnapsh
 			return period
 		}
 	}
-	if p.ID == domain.Gemini {
-		return shortGeminiModel(w.Name)
-	}
 	return w.Name
-}
-
-// shortGeminiModel turns `gemini-2.5-flash-lite` into `2.5-lite`.
-func shortGeminiModel(model string) string {
-	s := strings.TrimPrefix(model, "gemini-")
-	if strings.HasSuffix(s, "-flash-lite") {
-		s = strings.TrimSuffix(s, "-flash-lite") + "-lite"
-	}
-	if s == "" {
-		return model
-	}
-	return s
 }
 
 func money(p ProviderReport, snap domain.UsageSnapshot) *string {
@@ -646,7 +631,7 @@ func localLines(items []string, width int) []string {
 }
 
 var shortLabels = map[domain.ProviderID]string{
-	domain.OpenRouter: "OpenRouter", domain.Claude: "Claude", domain.Codex: "Codex", domain.Gemini: "Gemini",
+	domain.OpenRouter: "OpenRouter", domain.Claude: "Claude", domain.Codex: "Codex",
 	domain.Grok: "Grok", domain.PiLocal: "Local Llama", domain.Ollama: "Ollama", domain.OllamaCloud: "Ollama Cloud",
 	domain.LMStudio: "LM Studio", domain.LlamaCpp: "llama.cpp",
 }

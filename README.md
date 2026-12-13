@@ -38,7 +38,7 @@ Native macOS banners when a provider crosses a quota threshold, is on pace to ex
 
 ## Status
 
-All v1 functionality (Claude, Codex, Gemini, OpenRouter, local LLMs, settings + welcome window) is complete; Phase 6 ships ad-hoc-signed DMG distribution (notarization pending Apple Developer Program enrollment), Sparkle auto-update, and OSS hygiene. See [`.planning/ROADMAP.md`](.planning/ROADMAP.md) for phase-by-phase status.
+All v1 functionality (Claude, Codex, OpenRouter, local LLMs, settings + welcome window) is complete; Phase 6 ships ad-hoc-signed DMG distribution (notarization pending Apple Developer Program enrollment), Sparkle auto-update, and OSS hygiene. See [`.planning/ROADMAP.md`](.planning/ROADMAP.md) for phase-by-phase status.
 
 ## Install
 
@@ -63,7 +63,7 @@ To build and install from source without an Apple certificate, run `scripts/buil
 
 - **No telemetry. No analytics. No crash-reporter uploads. All data stays on your machine.**
 - Crashes are written only to the local macOS crash reporter.
-- The only network traffic the app makes is **outbound HTTPS to the AI provider APIs you have configured** (Anthropic, OpenAI / Codex, OpenRouter, Google Gemini, Ollama Cloud) plus **outbound HTTP to localhost** for the local LLM runtimes you have enabled (Ollama, LM Studio, llama.cpp). For Antigravity, AUB runs `agy` and lets the CLI contact Google. **Local Llama** is a separate spend row. It sums today's tokens and `usage.cost.total` from Pi session JSONL (`~/.pi/agent/sessions`, and `$PI_CODING_AGENT_DIR/sessions` when set) for providers that `models.json` marks local (loopback, LAN, or built-in `llama.cpp`). Cloud ids in the same files are skipped. The llama.cpp menu-bar row still probes `/health`; Local Llama does not.
+- The only network traffic the app makes is **outbound HTTPS to the AI provider APIs you have configured** (Anthropic, OpenAI / Codex, OpenRouter, Ollama Cloud) plus **outbound HTTP to localhost** for the local LLM runtimes you have enabled (Ollama, LM Studio, llama.cpp). For Antigravity, AUB runs `agy` and lets the CLI contact Google. **Local Llama** is a separate spend row. It sums today's tokens and `usage.cost.total` from Pi session JSONL (`~/.pi/agent/sessions`, and `$PI_CODING_AGENT_DIR/sessions` when set) for providers that `models.json` marks local (loopback, LAN, or built-in `llama.cpp`). Cloud ids in the same files are skipped. The llama.cpp menu-bar row still probes `/health`; Local Llama does not.
 - **Ollama Cloud** (`ollama.com/api/usage`, `/api/me`) is queried only when you have set `OLLAMA_API_KEY` / `[ollama] api_key`, or signed in with `ollama signin`. In the signed-in case the app reads `~/.ollama/id_ed25519` to sign those two requests the same way the `ollama` CLI does; the key is used in memory only — never logged, cached, or sent. From `/api/me` only the plan name is read. Turn it off with the Settings → Providers toggle (immediate) or `[ollama] cloud = false` (next launch); key and `billing_day` edits apply on the next poll.
 - **No Keychain UI in v1.** Credentials are read from environment variables and existing CLI config files (e.g. `~/.config/agents-usage-bar/config.toml`, which is created with `0600` permissions and warned about if found world-readable). See SEC-03 in [`.planning/REQUIREMENTS.md`](.planning/REQUIREMENTS.md).
 
@@ -76,7 +76,7 @@ This promise is enforced by a deliberately minimal entitlement posture: the app 
 **Requirements:**
 - macOS 14 Sonoma or newer
 - Xcode 27.0 or newer (older Xcode builds, but the popover background is opaque instead of translucent)
-- An OpenRouter API key — https://openrouter.ai/keys (read-only is sufficient) — and/or signed-in `claude`, `codex`, `gemini` CLIs; and/or a running local LLM runtime (Ollama / LM Studio / llama.cpp)
+- An OpenRouter API key — https://openrouter.ai/keys (read-only is sufficient) — and/or signed-in `claude`, `codex` CLIs; and/or a running local LLM runtime (Ollama / LM Studio / llama.cpp)
 
 **Steps:**
 
@@ -215,7 +215,7 @@ These commands differ on a standalone install:
 - `aub stats` stays empty, and `aub --cached` keeps printing its hint, because only the app writes provider rows and daily history. A later poll mode will write them.
 - `aub dashboard` needs the macOS app.
 
-`aub` never refreshes an OAuth token, on any platform. It reads `~/.claude/.credentials.json` and the other CLI login files and never writes them. An access token is used until its stated expiry. After that, the Claude row shows local tokens and cost with no quota bars until Claude Code refreshes the login, and the Gemini row shows an error until `gemini` refreshes it.
+`aub` never refreshes an OAuth token, on any platform. It reads `~/.claude/.credentials.json` and the other CLI login files and never writes them. An access token is used until its stated expiry. After that, the Claude row shows local tokens and cost with no quota bars until Claude Code refreshes the login.
 
 ### Usage history export
 

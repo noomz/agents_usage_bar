@@ -40,7 +40,7 @@ public final class AggregateStore {
     private let displayNamesByID: [ProviderID: String]
     /// Plan 03-08 D-07: per-provider `capabilities.hasTokens` snapshot built
     /// from the registry at init. `rollupTotals()` excludes providers whose
-    /// entry is `false` (Gemini in v1 — quota-only, no token counts), so the
+    /// entry is `false` (quota-only, no token counts), so the
     /// cross-provider "Today total" never fabricates token figures from a
     /// provider that doesn't report them. Used by Plan 03-07's TotalsHeaderView
     /// to render the "Total excludes quota-only providers" footnote when
@@ -143,7 +143,8 @@ public final class AggregateStore {
         self.hasCostByID = hasCost
 
         // UI-07: seed from cache synchronously before any view reads occur.
-        var loaded = cache.loadAll()
+        // Drop cached rows for providers this build no longer ships.
+        var loaded = cache.loadAll().filter { !ProviderID.retired.contains($0.key) }
         // Overlay registry-authoritative displayNames so renamed providers (e.g.
         // "claude" → "Claude Code") update on first launch after the rename
         // without requiring users to wipe their cache.
@@ -581,7 +582,7 @@ public final class AggregateStore {
 
     /// Sums `costTodayUSD` and `tokensToday` across all provider snapshots,
     /// excluding providers whose `ProviderCapabilities.hasTokens == false`
-    /// (Plan 03-08 D-07 — quota-only providers like Gemini contribute 0
+    /// (Plan 03-08 D-07 — quota-only providers contribute 0
     /// tokens AND 0 USD to the cross-provider total). `nil` tokens within a
     /// snapshot are treated as 0 (OpenRouter does not report token counts).
     ///

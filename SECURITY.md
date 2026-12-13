@@ -2,11 +2,11 @@
 
 ## Scope
 
-Agents Usage Bar is a local-only macOS menu bar utility. It has **no server component**, runs entirely on the user's machine, and only makes outbound HTTPS calls to the AI provider APIs the user has configured (Anthropic, OpenAI, OpenRouter, Google Gemini) and to localhost endpoints for local LLM runtimes (Ollama, LM Studio, llama.cpp). No telemetry, analytics, or crash-reporter uploads are performed (see [`README.md`](README.md) Privacy section and [`docs/entitlements.md`](docs/entitlements.md) for the entitlement justification).
+Agents Usage Bar is a local-only macOS menu bar utility. It has **no server component**, runs entirely on the user's machine, and only makes outbound HTTPS calls to the AI provider APIs the user has configured (Anthropic, OpenAI, OpenRouter) and to localhost endpoints for local LLM runtimes (Ollama, LM Studio, llama.cpp). No telemetry, analytics, or crash-reporter uploads are performed (see [`README.md`](README.md) Privacy section and [`docs/entitlements.md`](docs/entitlements.md) for the entitlement justification).
 
 This scope means the realistic threat surface is:
 
-- Local file reads of AI-tool dotfiles (`~/.claude/`, `~/.codex/`, `~/.gemini/`, `~/.config/agents-usage-bar/config.toml`)
+- Local file reads of AI-tool dotfiles (`~/.claude/`, `~/.codex/`, `~/.config/agents-usage-bar/config.toml`)
 - Outbound HTTPS to the provider APIs above
 - The local config file's POSIX permissions (must remain `0600` — the app warns when it isn't)
 

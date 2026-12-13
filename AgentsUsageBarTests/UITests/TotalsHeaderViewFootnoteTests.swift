@@ -51,7 +51,7 @@ struct TotalsHeaderViewFootnoteTests {
     @Test("Registry with a quota-only provider (hasTokens=false) -> hasAnyQuotaOnlyProvider == true")
     func quotaOnlyProvider_triggersFootnote() {
         let store = makeStore(registry: [
-            StubProvider(id: .gemini, displayName: "Gemini",
+            StubProvider(id: .antigravity, displayName: "Antigravity",
                          capabilities: ProviderCapabilities(hasQuota: true, hasCost: false, hasTokens: false, isLocal: false))
         ])
         #expect(store.hasAnyQuotaOnlyProvider == true)
@@ -71,7 +71,7 @@ struct TotalsHeaderViewFootnoteTests {
         let store = makeStore(registry: [
             StubProvider(id: .codex, displayName: "Codex",
                          capabilities: ProviderCapabilities(hasQuota: true, hasCost: true, hasTokens: true, isLocal: false)),
-            StubProvider(id: .gemini, displayName: "Gemini",
+            StubProvider(id: .antigravity, displayName: "Antigravity",
                          capabilities: ProviderCapabilities(hasQuota: true, hasCost: false, hasTokens: false, isLocal: false)),
         ])
         #expect(store.hasAnyQuotaOnlyProvider == true)

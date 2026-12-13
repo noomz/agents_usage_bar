@@ -5,7 +5,7 @@ import Foundation
 // MARK: - UsageSnapshotTooltipLabelTests
 //
 // Domain extension test for the optional `tooltipLabel: String?` field added in
-// Plan 03-04 Task 1 to carry Codex `plan_type` and Gemini tier label per D-15.
+// Plan 03-04 Task 1 to carry Codex `plan_type`  per D-15.
 //
 // Acceptance:
 // 1. UsageSnapshot built without the tooltipLabel argument → tooltipLabel == nil

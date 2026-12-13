@@ -133,7 +133,7 @@ public struct UsageSnapshot: Sendable, Equatable, Codable {
     /// Optional tooltip surfaced via SwiftUI `.help()` on `ProviderRowView` (D-15).
     ///
     /// Carries Codex `plan_type` (e.g. `"plus"`, `"pro"`, `"team"`, `"enterprise"`)
-    /// and the Gemini tier label so the provider-name label can disclose
+    /// so the provider-name label can disclose
     /// account-tier context on cursor hover without claiming a dedicated UI
     /// row. `nil` for providers that don't surface a tier (OpenRouter, Claude
     /// today, all Phase 1/2 call sites by default).
@@ -201,7 +201,7 @@ public struct UsageSnapshot: Sendable, Equatable, Codable {
     }
 
     /// Secondary-line caption when a provider has quota but no today tokens/cost
-    /// (Grok billing, Gemini windows). `nil` keeps the existing "— · —" dashes.
+    /// (Grok billing, Antigravity windows). `nil` keeps the existing "— · —" dashes.
     public var quotaUsageCaption: String? {
         guard tokensToday == nil, costTodayUSD == nil, let quota else { return nil }
         let pct = Int((quota.fraction * 100).rounded())

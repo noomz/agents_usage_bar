@@ -281,7 +281,7 @@ public enum HistoryExportRenderer {
         let byKey = Dictionary(days.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
         let inScope = scope.contains
         let seen = Set(scope.range.keys.flatMap { byKey[$0]?.records.map(\.provider) ?? [] })
-        let tracked = seen.union(scope.provider.map { [$0] } ?? []).filter { inScope($0) && scope.isEnabled($0) }
+        let tracked = seen.union(scope.provider.map { [$0] } ?? []).filter { inScope($0) && scope.isEnabled($0) && !ProviderID.retired.contains($0) }
         return scope.range.keys.map { key in
             let file = byKey[key]
             let records = (file?.records ?? []).filter { inScope($0.provider) }

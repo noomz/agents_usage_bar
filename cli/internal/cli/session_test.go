@@ -45,6 +45,17 @@ func TestLiveFetchTotals(t *testing.T) {
 	}
 }
 
+func TestCachedPathKeepsProvidersThisBuildDoesNotKnow(t *testing.T) {
+	store := memCache{stored: map[domain.ProviderID]domain.ProviderState{
+		"newer-app-row": {ID: "newer-app-row", DisplayName: "Newer", Status: domain.Unauthenticated()},
+		domain.Claude:   {ID: domain.Claude, DisplayName: "Claude", Status: domain.Unauthenticated()},
+	}}
+	report := Session{Cache: store}.Fetch(context.Background(), filterAll, true, fixtureAsOf)
+	if len(report.Providers) != 2 {
+		t.Errorf("%+v", report.Providers)
+	}
+}
+
 func TestCachedPathReadsStoreAndSkipsProviders(t *testing.T) {
 	snap := snapshotOf(domain.Codex, 9)
 	last := fixtureAsOf
@@ -72,12 +83,12 @@ func TestFilterOne(t *testing.T) {
 }
 
 func TestFetchErrorKeepsCacheAndHidesText(t *testing.T) {
-	prior := domain.UsageSnapshot{ProviderID: domain.Gemini, AsOf: fixtureAsOf, Quota: &domain.Quota{Used: 0.4, Limit: 1, Remaining: 0.6}, Raw: map[string]string{"note": domain.DegradedNote}}
+	prior := domain.UsageSnapshot{ProviderID: domain.Codex, AsOf: fixtureAsOf, Quota: &domain.Quota{Used: 0.4, Limit: 1, Remaining: 0.6}, Raw: map[string]string{"note": domain.DegradedNote}}
 	last := fixtureAsOf
 	store := memCache{stored: map[domain.ProviderID]domain.ProviderState{
-		domain.Gemini: {ID: domain.Gemini, DisplayName: "Gemini", Snapshot: &prior, Status: domain.OK(last), LastSuccess: &last},
+		domain.Codex: {ID: domain.Codex, DisplayName: "Codex", Snapshot: &prior, Status: domain.OK(last), LastSuccess: &last},
 	}}
-	p := &fakeProvider{id: domain.Gemini, err: errors.New("secret detail")}
+	p := &fakeProvider{id: domain.Codex, err: errors.New("secret detail")}
 	row := Session{Providers: []provider.Provider{p}, Cache: store}.Fetch(context.Background(), filterAll, false, fixtureAsOf).Providers[0]
 	if row.ErrorDescription != nil || row.Snapshot == nil || row.Snapshot.Quota.Used != 0.4 || row.Status.Kind != domain.StatusStale {
 		t.Errorf("%+v", row)
@@ -85,7 +96,7 @@ func TestFetchErrorKeepsCacheAndHidesText(t *testing.T) {
 }
 
 func TestFetchErrorWithoutCacheIsErrorRow(t *testing.T) {
-	p := &fakeProvider{id: domain.Gemini, err: domain.HTTPError{Status: 500}}
+	p := &fakeProvider{id: domain.Codex, err: domain.HTTPError{Status: 500}}
 	row := Session{Providers: []provider.Provider{p}, Cache: cache.Noop{}}.Fetch(context.Background(), filterAll, false, fixtureAsOf).Providers[0]
 	if row.Status.Kind != domain.StatusError || row.Snapshot != nil || row.Status.Err.Message != "HTTP 500" {
 		t.Errorf("%+v", row)

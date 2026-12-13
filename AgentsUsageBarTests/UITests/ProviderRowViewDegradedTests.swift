@@ -4,7 +4,7 @@ import Testing
 
 /// Plan 03-07 Task 2 — D-11 degraded-state styling contract.
 ///
-/// `ProviderRowView` must detect Gemini's `"usage-temporarily-unavailable"`
+/// `ProviderRowView` must detect the `"usage-temporarily-unavailable"`
 /// note (Plan 03-06 / D-11) and react with:
 ///   - amber StatusDot (via the new `forceAmber:` parameter)
 ///   - dimmed quota bar + value labels (extends the existing UI-08 stale dim)
@@ -12,8 +12,7 @@ import Testing
 ///
 /// The degraded-tag constant lives in `ThresholdEngine.degradedTag` (Plan 03-08
 /// single-source invariant) — the view references the same constant via
-/// `GeminiOAuthProvider.degradedNote` OR `ThresholdEngine.degradedTag`. Both
-/// resolve to `"usage-temporarily-unavailable"`.
+/// `ThresholdEngine.degradedTag`, which resolves to `"usage-temporarily-unavailable"`.
 @MainActor
 @Suite("Plan 03-07 Task 2 — ProviderRowView degraded styling (D-11)")
 struct ProviderRowViewDegradedTests {
@@ -26,7 +25,6 @@ struct ProviderRowViewDegradedTests {
         // D-11 tag detection — either via the literal OR the shared constant.
         let hasLiteralDetect = src.contains("usage-temporarily-unavailable")
         let hasConstantDetect = src.contains("ThresholdEngine.degradedTag")
-            || src.contains("GeminiOAuthProvider.degradedNote")
         #expect(hasLiteralDetect || hasConstantDetect,
                 "ProviderRowView must reference the D-11 marker (literal or shared constant) to detect the degraded state")
     }
@@ -85,7 +83,7 @@ struct ProviderRowViewDegradedTests {
         var raw: [String: String] = [:]
         if let note = rawNote { raw["note"] = note }
         return UsageSnapshot(
-            providerID: .gemini,
+            providerID: .codex,
             asOf: Date(timeIntervalSince1970: 1_700_000_000),
             tokensToday: nil,
             costTodayUSD: nil,

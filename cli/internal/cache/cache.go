@@ -362,6 +362,9 @@ func (f *File) LoadAll() map[domain.ProviderID]domain.ProviderState {
 		return states
 	}
 	err := pairs(e.providers, func(key string, value any) error {
+		if domain.Retired[domain.ProviderID(key)] {
+			return nil
+		}
 		state, err := domain.DecodeProviderState(value)
 		if err != nil {
 			return err

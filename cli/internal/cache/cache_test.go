@@ -153,6 +153,25 @@ func TestTranscriptOffsets(t *testing.T) {
 	}
 }
 
+func TestLoadAllDropsRetiredProvidersOnly(t *testing.T) {
+	s, path := newStore(t)
+	row := func(id string) string {
+		return `"` + id + `",{"displayName":"X","id":"` + id + `","status":{"unauthenticated":{}}}`
+	}
+	file := func(rows ...string) string {
+		return `{"schemaVersion":3,"providers":[` + strings.Join(rows, ",") + `],"baselines":[],"transcripts":{},"dailyUsage":[]}`
+	}
+	write(t, path, file(row("gemini"), row("claude"), row("newer-app-row")))
+	got := s.LoadAll()
+	if _, retired := got["gemini"]; retired || len(got) != 2 {
+		t.Errorf("rows: %v", got)
+	}
+	write(t, path, file(row("gemini")))
+	if len(s.LoadAll()) != 0 {
+		t.Error("a cache holding only retired rows must read as empty, so auto mode fetches live")
+	}
+}
+
 func TestWritesLeaveOtherSectionsAndProviderBytesIntact(t *testing.T) {
 	s, path := newStore(t)
 	providers := `["claude",{"displayName":"Claude","id":"claude","status":{"unauthenticated":{}},"zzFuture":1.50}]`
@@ -197,7 +216,7 @@ func writeAllSections(s *File, now time.Time) {
 		{URL: "file:///a.jsonl", ByteOffset: 7, LastModified: day1},
 		{URL: "file:///m.jsonl", ByteOffset: 9, LastModified: day1.Add(time.Second / 3)},
 	})
-	for _, id := range []domain.ProviderID{domain.Codex, domain.OpenRouter, domain.Claude, domain.Gemini} {
+	for _, id := range []domain.ProviderID{domain.Codex, domain.OpenRouter, domain.Claude, domain.Grok} {
 		s.MaintainBaseline(id, now, 1.5)
 		cursorsOf(s).AccumulateDailyUsage(id, now, 0, decimal.FromInt(0), map[string]int{"zeta": 0, "alpha": 0, "mid": 0})
 	}

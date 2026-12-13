@@ -15,15 +15,15 @@ struct ProviderOrderTests {
 
     @Test("unset: allKnown order, then engine.* by slug")
     func unset() {
-        let ids: [ProviderID] = [gpu, .llamacpp, .gemini, alpha, .openrouter, .claude]
-        #expect(order(ids) == ["openrouter", "claude", "gemini", "llamacpp", "engine.alpha", "engine.gpu-box"])
+        let ids: [ProviderID] = [gpu, .llamacpp, .antigravity, alpha, .openrouter, .claude]
+        #expect(order(ids) == ["openrouter", "claude", "antigravity", "llamacpp", "engine.alpha", "engine.gpu-box"])
     }
 
     @Test("listed first in given order, then allKnown, then engines")
     func listed() {
-        let ids: [ProviderID] = [.openrouter, .claude, .codex, .gemini, gpu, alpha]
+        let ids: [ProviderID] = [.openrouter, .claude, .codex, .antigravity, gpu, alpha]
         #expect(order(ids, preference: [gpu, .codex, .claude])
-                == ["engine.gpu-box", "codex", "claude", "openrouter", "gemini", "engine.alpha"])
+                == ["engine.gpu-box", "codex", "claude", "openrouter", "antigravity", "engine.alpha"])
     }
 
     @Test("stale listed ids are skipped")

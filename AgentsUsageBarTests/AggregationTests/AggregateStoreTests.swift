@@ -151,6 +151,24 @@ struct AggregateStoreTests {
         #expect(store.providers[idB] != nil)
     }
 
+    @Test("init drops cached rows of a retired provider (gemini)")
+    func initDropsRetiredCachedRows() {
+        let retired = ProviderID(rawValue: "gemini")
+        let cache = AggFakeCacheStore(providers: [
+            retired: ProviderState.placeholder(providerID: retired, displayName: "Gemini"),
+            .codex: ProviderState.placeholder(providerID: .codex, displayName: "Codex"),
+        ])
+        let store = AggregateStore(
+            registry: [],
+            clock: VirtualClock(fixed: Date()),
+            cache: cache,
+            thresholds: ThresholdEngine(),
+            notifications: NoopNotificationManager()
+        )
+        #expect(store.providers[retired] == nil)
+        #expect(store.providers[.codex] != nil)
+    }
+
     // MARK: POLL-06 cached unauthenticated (restart must re-probe)
 
     @Test("cached .unauthenticated for a registered provider is re-probed after restart (POLL-06)")

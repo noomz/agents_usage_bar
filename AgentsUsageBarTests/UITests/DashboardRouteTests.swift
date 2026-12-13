@@ -32,7 +32,7 @@ struct DashboardRouteTests {
     @Test("invalid or unknown parameters are ignored, the URL still opens the dashboard")
     func invalidParametersIgnored() {
         #expect(route("agentsusagebar://dashboard?day=2026-02-30&provider=nope") == DashboardRoute())
-        #expect(route("agentsusagebar://dashboard?day=yesterday&provider=gemini") == DashboardRoute(provider: .gemini))
+        #expect(route("agentsusagebar://dashboard?day=yesterday&provider=codex") == DashboardRoute(provider: .codex))
         #expect(route("agentsusagebar://dashboard?day=2026-10-24&extra=1") == DashboardRoute(day: "2026-10-24"))
         #expect(route("agentsusagebar://dashboard?day=") == DashboardRoute())
     }

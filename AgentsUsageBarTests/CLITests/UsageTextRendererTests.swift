@@ -314,7 +314,7 @@ struct UsageTextRendererTests {
                     isLocal: false, hasTokens: true
                 ),
                 ProviderReport(
-                    id: .gemini, displayName: "Gemini", status: .disabled,
+                    id: .grok, displayName: "Grok", status: .disabled,
                     snapshot: nil, placeholderMessage: nil, errorDescription: nil,
                     isLocal: false, hasTokens: true
                 ),
@@ -325,16 +325,16 @@ struct UsageTextRendererTests {
         #expect(root["asOf"] as? String == "1970-01-01T00:00:00Z")
         let providers = try #require(root["providers"] as? [[String: Any]])
         let codex = try #require(providers.first { $0["id"] as? String == "codex" })
-        let gemini = try #require(providers.first { $0["id"] as? String == "gemini" })
+        let grok = try #require(providers.first { $0["id"] as? String == "grok" })
         #expect(codex["asOf"] as? String == "1970-01-01T00:16:40Z")
-        #expect(gemini["asOf"] == nil)
+        #expect(grok["asOf"] == nil)
     }
 
-    @Test("gemini degraded snapshot does not print NSError")
-    func geminiDegraded() {
+    @Test("degraded snapshot does not print NSError")
+    func degradedSnapshot() {
         let now = Date()
         let snap = UsageSnapshot(
-            providerID: .gemini,
+            providerID: .codex,
             asOf: now,
             tokensToday: nil,
             costTodayUSD: nil,
@@ -342,7 +342,7 @@ struct UsageTextRendererTests {
             quota: Quota(used: 0.19, limit: 1, remaining: 0.81),
             raw: ["note": ThresholdEngine.degradedTag],
             quotaWindows: [
-                QuotaWindow(name: "gemini-2.5-pro", utilization: 0.19, resetsAt: now.addingTimeInterval(3600))
+                QuotaWindow(name: "5h", utilization: 0.19, resetsAt: now.addingTimeInterval(3600))
             ]
         )
         let report = UsageReport(
@@ -350,17 +350,17 @@ struct UsageTextRendererTests {
             source: .live,
             providers: [
                 ProviderReport(
-                    id: .gemini, displayName: "Gemini",
+                    id: .codex, displayName: "Codex",
                     status: .error(ProviderError(kind: .http, message: "x")),
                     snapshot: snap, placeholderMessage: nil,
-                    errorDescription: "The operation couldn’t be completed. (AgentsUsageBar.GeminiOAuthError error 4.)",
+                    errorDescription: "The operation couldn’t be completed. (AgentsUsageBar.SomeProviderError error 4.)",
                     isLocal: false, hasTokens: false
                 )
             ]
         )
         let text = UsageTextRenderer.renderUsage(report, color: false)
         #expect(text.contains("usage temporarily unavailable"))
-        #expect(!text.contains("GeminiOAuthError"))
+        #expect(!text.contains("SomeProviderError"))
         #expect(!text.contains("error 4"))
         #expect(text.contains("19%"))
     }

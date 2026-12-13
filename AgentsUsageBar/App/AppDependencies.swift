@@ -155,7 +155,7 @@ public enum AppDependencies {
         let dayKeys = DayKeyOwner(clock: clock)
 
         // 2. HTTP clients — TWO tiers per POLL-08 split (Plan 04-03 + CLAUDE.md):
-        //    - http:          8s remote tier (OpenRouter / Claude / Codex / Gemini)
+        //    - http:          8s remote tier (OpenRouter / Claude / Codex)
         //    - localhostHTTP: 2s localhost tier (Ollama / LM Studio / llama.cpp)
         // B1 invariant preserved: URLSessionConfiguration is OWNED by URLSessionHTTPClient.init()
         // and configured per-tier via the timeoutSeconds parameter.

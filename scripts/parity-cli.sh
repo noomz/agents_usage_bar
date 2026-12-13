@@ -91,7 +91,7 @@ for theme in compact classic; do
   add "usage-$theme-all" -- usage --cached --theme "$theme" --no-color --provider all
   add "quota-$theme-all" -- quota --cached --theme "$theme" --no-color --provider all
   add "env-theme-usage-$theme" AUB_THEME="$theme" -- usage --cached --no-color
-  for id in openrouter claude codex gemini grok pi-local ollama ollama-cloud lmstudio lms-llamacpp llamacpp; do
+  for id in openrouter claude codex grok pi-local ollama ollama-cloud lmstudio lms-llamacpp llamacpp; do
     add "usage-$theme-$id" -- usage "$id" --cached --theme "$theme" --no-color
     add "quota-$theme-$id" -- quota "$id" --cached --theme "$theme" --no-color
   done
@@ -104,7 +104,7 @@ add usage-json -- usage --cached --json
 add quota-json -- quota --cached --json
 add usage-json-all -- usage --cached --json --provider all
 add quota-json-all -- quota --cached --json --provider all
-for id in openrouter claude codex gemini grok pi-local ollama lmstudio llamacpp nosuch; do
+for id in openrouter claude codex grok pi-local ollama lmstudio llamacpp nosuch; do
   add "usage-json-$id" -- usage "$id" --cached --json
   add "quota-json-$id" -- quota "$id" --cached --json
 done
@@ -130,7 +130,7 @@ add stats-until-days -- stats --until 2026-10-15 --days 5
 add stats-future-until -- stats --since 2026-11-01 --until 2099-01-01
 add stats-past -- stats --since 2020-01-01 --until 2020-01-05
 add stats-theme-ignored -- stats --theme classic
-for id in openrouter claude codex gemini grok pi-local ollama ollama-cloud lmstudio lms-llamacpp llamacpp engine.nosuch; do
+for id in openrouter claude codex grok pi-local ollama ollama-cloud lmstudio lms-llamacpp llamacpp engine.nosuch; do
   add "stats-$id" -- stats "$id"
   add "stats-$id-90" -- stats "$id" --days 90
   add "stats-flag-$id" -- stats --provider "$id" --days 7
@@ -179,7 +179,7 @@ add settings-list-theme-flag -- settings --theme classic
 add err-settings-list-verb -- settings list
 add err-settings-list-verb-json -- settings list --json
 for key in refresh-interval threshold theme cli-theme provider-order pace-warnings reset-notifications \
-  claude-source open-at-login has-seen-welcome provider.claude.enabled provider.gemini.enabled \
+  claude-source open-at-login has-seen-welcome provider.claude.enabled \
   provider.ollama-cloud.enabled provider.lms-llamacpp.enabled provider.pi-local.enabled; do
   add "settings-get-$key" -- settings get "$key"
 done

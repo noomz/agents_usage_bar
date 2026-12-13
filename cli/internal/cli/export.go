@@ -71,7 +71,7 @@ func exportDays(days []domain.DayFile, scope exportScope) []exportDay {
 	byKey := domain.DaysByKey(days)
 	tracked := map[domain.ProviderID]bool{}
 	consider := func(id domain.ProviderID) {
-		if scope.contains(&id) && (scope.isEnabled == nil || scope.isEnabled(id)) {
+		if scope.contains(&id) && !domain.Retired[id] && (scope.isEnabled == nil || scope.isEnabled(id)) {
 			tracked[id] = true
 		}
 	}

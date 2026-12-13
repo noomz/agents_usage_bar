@@ -11,10 +11,6 @@ import Foundation
 ///   - `openrouter` → `https://openrouter.ai/credits`
 ///   - `claude`     → `https://console.anthropic.com/settings/usage`
 ///   - `codex`      → `https://platform.openai.com/usage`
-///   - `gemini`     → `https://aistudio.google.com/u/0/usage`
-///     The `/u/0/` segment pins to the first signed-in Google account so the
-///     dashboard never lands the user on Google's account-picker (verified via
-///     RESEARCH §"Dashboard URLs").
 ///
 /// Returns `nil` for any other rawValue — local LLM rows (Ollama / LM Studio /
 /// llama.cpp) and any future provider whose dashboard URL has not yet been
@@ -29,11 +25,6 @@ public enum ProviderDashboardURL {
 
     /// OpenAI Platform usage dashboard for Codex.
     public static let codex = URL(string: "https://platform.openai.com/usage")!
-
-    /// Google AI Studio usage dashboard for Gemini. The `/u/0/` segment pins
-    /// the first signed-in Google account so the user never lands on the
-    /// account-picker page (RESEARCH §"Dashboard URLs").
-    public static let gemini = URL(string: "https://aistudio.google.com/u/0/usage")!
 
     /// Grok / SuperGrok usage dashboard (CLI `/usage` destination).
     public static let grok = URL(string: "https://grok.com/?_s=usage")!
@@ -52,7 +43,6 @@ public enum ProviderDashboardURL {
         case "openrouter": return openrouter
         case "claude":     return claude
         case "codex":      return codex
-        case "gemini":     return gemini
         case "grok":       return grok
         case "ollama-cloud": return ollamaCloud
         default:           return nil

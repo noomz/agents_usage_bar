@@ -54,6 +54,6 @@ struct ProviderIDLocalConstantsTests {
         #expect(ProviderID.localIDs.contains(.openrouter) == false)
         #expect(ProviderID.localIDs.contains(.claude) == false)
         #expect(ProviderID.localIDs.contains(.codex) == false)
-        #expect(ProviderID.localIDs.contains(.gemini) == false)
+        #expect(ProviderID.localIDs.contains(.antigravity) == false)
     }
 }

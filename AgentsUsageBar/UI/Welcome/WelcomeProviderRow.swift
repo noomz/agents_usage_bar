@@ -138,7 +138,6 @@ struct WelcomeProviderRow: View {
         case .openrouter: return "network"
         case .claude:     return "brain"
         case .codex:      return "chevron.left.forwardslash.chevron.right"
-        case .gemini:     return "sparkles"
         case .grok:       return "bolt.horizontal"
         case .ollama:     return "desktopcomputer"
         case .lmstudio:         return "display"

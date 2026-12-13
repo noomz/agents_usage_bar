@@ -3,7 +3,7 @@ import Testing
 @testable import AgentsUsageBar
 
 /// Plan 03-07 Task 2 — `ProviderRowView` `.help()` tooltip contract
-/// (D-15 / GEMINI-03). Source-grep + behavioural tests prove the
+/// (D-15). Source-grep + behavioural tests prove the
 /// provider-name label is annotated with `.help(state.snapshot?.tooltipLabel ?? "")`
 /// and that the helper resolves correctly for both present and absent
 /// tooltipLabel cases.
@@ -60,7 +60,7 @@ struct ProviderRowViewTooltipTests {
 
     private func makeSnapshot(tooltipLabel: String?) -> UsageSnapshot {
         UsageSnapshot(
-            providerID: .gemini,
+            providerID: .codex,
             asOf: Date(timeIntervalSince1970: 1_700_000_000),
             tokensToday: nil,
             costTodayUSD: nil,

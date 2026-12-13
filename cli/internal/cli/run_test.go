@@ -450,7 +450,7 @@ func TestLiveUsageWithNoProvidersShowsPlaceholders(t *testing.T) {
 		t.Fatal(code)
 	}
 	all := lines(out)
-	if all[1] != "0 at ≥80% · 0 at 50–79% · 6 unavailable" {
+	if all[1] != "0 at ≥80% · 0 at 50–79% · 5 unavailable" {
 		t.Error(out)
 	}
 	firstLine(t, all, func(l string) bool {
@@ -461,16 +461,16 @@ func TestLiveUsageWithNoProvidersShowsPlaceholders(t *testing.T) {
 
 func TestLiveFiltersDisabledProviders(t *testing.T) {
 	h := newHarness(t)
-	h.store[settings.KeyProviderEnabled(domain.Gemini)] = false
+	h.store[settings.KeyProviderEnabled(domain.Grok)] = false
 	out, _, _ := h.run("--live", "--json")
-	if strings.Contains(out, `"gemini"`) {
+	if strings.Contains(out, `"grok"`) {
 		t.Error("disabled provider listed")
 	}
 	if !strings.Contains(out, `"source" : "live"`) || !strings.Contains(out, `"status" : "unauthenticated"`) {
 		t.Error(out)
 	}
-	out, _, _ = h.run("--live", "--json", "--provider", "gemini")
-	if strings.Contains(out, `"gemini"`) {
+	out, _, _ = h.run("--live", "--json", "--provider", "grok")
+	if strings.Contains(out, `"grok"`) {
 		t.Error("a disabled provider has no registered row")
 	}
 }

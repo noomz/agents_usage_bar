@@ -95,9 +95,9 @@ struct AggregateStorePaceTests {
     @Test("recent-stream warning fires on the second poll")
     func recentStream_secondPoll() async throws {
         let provider = PaceFakeProvider(
-            id: .gemini,
-            displayName: "Gemini",
-            windows: [window("gemini-2.5-pro", used: 0.20, remaining: 4 * 3600, at: Self.now)]
+            id: .antigravity,
+            displayName: "Antigravity",
+            windows: [window("model-pro", used: 0.20, remaining: 4 * 3600, at: Self.now)]
         )
         let spy = CapturingNotificationManager()
         let store = AggregateStore(
@@ -114,12 +114,12 @@ struct AggregateStorePaceTests {
         #expect(afterFirst.isEmpty)
 
         let later = Self.now.addingTimeInterval(90)
-        await provider.setWindows([window("gemini-2.5-pro", used: 0.28, remaining: 4 * 3600 - 90, at: later)])
+        await provider.setWindows([window("model-pro", used: 0.28, remaining: 4 * 3600 - 90, at: later)])
         await store.refresh(now: later)
 
         let paceBatches = spy.scheduledDecisions.filter { $0.contains(where: { $0.windowName != nil }) }
         try #require(paceBatches.count == 1)
-        #expect(paceBatches[0][0].providerID == .gemini)
+        #expect(paceBatches[0][0].providerID == .antigravity)
     }
 
     @Test("toggle off prevents pace notifications")

@@ -87,8 +87,6 @@ def rows_full():
                   {"name": "guest"},
                   {"name": "named", "quotaWindows": [window("primary", None, None, 300), window("secondary", 0.00001, None, 90)]},
               ])),
-        state("gemini", "Gemini", ERROR, snap("gemini", {"note": "usage-temporarily-unavailable"}, quota=quota(0.19),
-              quotaWindows=[window("gemini-2.5-pro", 0.19, FAR), window("gemini-2.5-flash-lite", 0.5, FAR), window("gemini-x", None)])),
         state("grok", "Grok", OK, snap("grok", {"period": "May 2026"}, quota=quota(0.6, 1), quotaWindows=[window("credits", 0.6, FAR)])),
         state("pi-local", "Local Llama", OK, snap("pi-local", tokensToday=999950, costTodayUSD=0)),
         state("ollama", "Ollama", OK, snap("ollama", {"modelCount": "3", "modelName": "m:1", "installedCount": "5"})),
@@ -107,7 +105,6 @@ def rows_variants():
         state("openrouter", "OpenRouter", OK, snap("openrouter", balanceUSD=RawNumber("-3.5"))),
         state("claude", "Claude", OK, snap("claude", tokensToday=0, quotaWindows=[window("5h", 0.5, FAR, None), window("7d", 0.5, FAR - 9), window("7d-opus", 0.99, FAR)])),
         state("codex", "Codex", OK, snap("codex", tokensToday=1, quotaWindows=[window("primary", 0.494999, 815000000.0), window("secondary", 0.7996, 800000000.0)])),
-        state("gemini", "Gemini", UNAUTH),
         state("grok", "Grok", OK, snap("grok", costTodayUSD=RawNumber("1.005"), balanceUSD=RawNumber("12.5"), tokensToday=1000000000)),
     ]
 
@@ -116,7 +113,6 @@ def rows_grok_balance():
     return [
         state("grok", "Grok", OK, snap("grok", balanceUSD=RawNumber("7"))),
         state("codex", "Codex", OK, snap("codex", tokensToday=1, costTodayUSD=RawNumber("2.5"), accounts=[{"name": "solo", "quota": quota(0.1)}])),
-        state("gemini", "Gemini", OK, snap("gemini", quota=quota(0.3, 1))),
         state("openrouter", "OpenRouter", OK, snap("openrouter")),
     ]
 

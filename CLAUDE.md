@@ -2,7 +2,7 @@
 
 **Agents Usage Bar**
 
-A macOS menu bar app that surfaces today's AI agent usage across multiple providers — Claude (via `ccs`), OpenAI Codex, Gemini, OpenRouter, and local agents (Ollama, LM Studio, llama.cpp/llamafile). One glance shows tokens used, cost spent (USD), and quota remaining per provider, with native notifications when any provider approaches its quota limit. Built for developers who juggle multiple AI tools and want a single, ambient view of "what am I burning today?".
+A macOS menu bar app that surfaces today's AI agent usage across multiple providers — Claude (via `ccs`), OpenAI Codex, OpenRouter, and local agents (Ollama, LM Studio, llama.cpp/llamafile). One glance shows tokens used, cost spent (USD), and quota remaining per provider, with native notifications when any provider approaches its quota limit. Built for developers who juggle multiple AI tools and want a single, ambient view of "what am I burning today?".
 
 **Core Value:** A single ambient glance shows accurate per-provider AI usage for today, so the user notices spend/quota issues before they bite.
 
@@ -13,7 +13,7 @@ A macOS menu bar app that surfaces today's AI agent usage across multiple provid
 - **Aggregation window**: Today live (local-midnight reset) plus 90 days of daily history in local JSON day files (`history/`, see `docs/specs/usage-history.md`; this lifts the earlier today-only rule)
 - **Secrets**: No Keychain entry UI in v1 — read keys from env vars and existing CLI config files
 - **Refresh**: Background poll every 1–5 min (default 5m) + on-open refresh — must not noticeably impact battery; JSONL streaming reads only the delta since last poll
-- **Local file access**: Ship unsandboxed with Hardened Runtime + notarization. App Sandbox blocks reads of `~/.claude/projects/**`, `~/.codex/sessions/**`, `~/.gemini/oauth_creds.json` without temporary-exception entitlements deprecated by Apple. Since v1 is DMG-only (no MAS), unsandboxed is correct.
+- **Local file access**: Ship unsandboxed with Hardened Runtime + notarization. App Sandbox blocks reads of `~/.claude/projects/**`, `~/.codex/sessions/**` without temporary-exception entitlements deprecated by Apple. Since v1 is DMG-only (no MAS), unsandboxed is correct.
 
 
 ## Technology Stack

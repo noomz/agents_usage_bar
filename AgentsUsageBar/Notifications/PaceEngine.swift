@@ -24,7 +24,7 @@ public enum PaceWindowDuration {
     public static let sevenDays: TimeInterval = 7 * 24 * 60 * 60
 
     /// - Returns: seconds, or `nil` when the name does not encode a known period
-    ///   (Gemini model ids, Grok `"billing"`, etc.).
+    ///   (Antigravity model names, Grok `"billing"`, etc.).
     public static func seconds(forName name: String) -> TimeInterval? {
         let lower = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !lower.isEmpty else { return nil }
@@ -45,7 +45,7 @@ public enum PaceWindowDuration {
     }
 
     /// First `(\d+)\s*h(r|ours?)?` or `(\d+)\s*d` with a non-alnum (or start/end) boundary
-    /// so `"gemini-2.5-pro"` does not parse as 2 hours.
+    /// so `"gemini-3-pro"` does not parse as 2 hours.
     static func parseEmbedded(_ lower: String) -> TimeInterval? {
         let chars = Array(lower)
         var i = 0

@@ -41,16 +41,6 @@
       "docsURL": "https://antigravity.google/"
     },
     {
-      "providerID": "gemini",
-      "displayName": "Gemini",
-      "detectionDescription": "Run gemini-cli and select 'Login with Google' (oauth-personal) to create ~/.gemini/oauth_creds.json and set selectedAuthType in ~/.gemini/settings.json.",
-      "envSnippet": "# Gemini is detected automatically from ~/.gemini/ — no manual key needed.",
-      "envNote": "Gemini CLI creates credential files automatically when you log in.",
-      "tomlSnippet": "# No TOML config needed for Gemini — detected from ~/.gemini/ automatically.",
-      "tomlNote": "Run `gemini login` and select the oauth-personal auth method.",
-      "docsURL": "https://github.com/google-gemini/gemini-cli"
-    },
-    {
       "providerID": "grok",
       "displayName": "Grok",
       "detectionDescription": "Run `grok login` to create ~/.grok/auth.json, or set XAI_API_KEY. Sessions under ~/.grok/sessions also count as detected.",

@@ -70,17 +70,6 @@ struct CompactTextRendererTests {
         ])
     }
 
-    @Test("Gemini model window labels are shortened (V11)", arguments: [
-        ("gemini-2.5-pro", "2.5-pro"),
-        ("gemini-2.5-flash", "2.5-flash"),
-        ("gemini-2.5-flash-lite", "2.5-lite"),
-        ("custom-model", "custom-model"),
-        ("gemini-", "gemini-"),
-    ])
-    func geminiShortLabel(model: String, expected: String) {
-        #expect(CompactTextRenderer.shortGeminiModel(model) == expected)
-    }
-
     @Test("all providers disabled still says no providers enabled (V22)")
     func allDisabled() {
         var p = CLIReportFixture.codex()
@@ -107,14 +96,14 @@ struct CompactTextRendererTests {
     func headerCounts() {
         let lines = Self.render().split(separator: "\n").map(String.init)
         #expect(lines[0] == "today $273.93 spent · 233.6M tok · 05:20")
-        // ≥80: OpenRouter 94. 50–79: Codex 69, Ollama Cloud 62. !: Gemini (degraded, under its bar) + Grok.
-        #expect(lines[1] == "1 at ≥80% · 2 at 50–79% · 2 unavailable")
+        // ≥80: OpenRouter 94. 50–79: Codex 69, Ollama Cloud 62. !: Grok.
+        #expect(lines[1] == "1 at ≥80% · 2 at 50–79% · 1 unavailable")
     }
 
     @Test("rows follow known-provider order, never severity")
     func order() {
         let text = Self.render()
-        let names = ["OpenRouter", "Claude", "Codex", "Gemini", "Grok", "local"]
+        let names = ["OpenRouter", "Claude", "Codex", "Grok", "local"]
         let positions = names.map { text.range(of: $0)!.lowerBound }
         #expect(positions == positions.sorted())
     }
@@ -293,7 +282,7 @@ struct CompactTextRendererTests {
     @Test("CLITheme.compact renders the same rows as the renderer")
     func themeRoutes() {
         let viaTheme = CLITheme.compact.render(CLIReportFixture.rich(), view: .quota, color: false)
-        #expect(viaTheme.hasPrefix("1 at ≥80% · 2 at 50–79% · 2 unavailable\n"))
+        #expect(viaTheme.hasPrefix("1 at ≥80% · 2 at 50–79% · 1 unavailable\n"))
     }
 
     @Test("Ollama Cloud row is labelled mo, never 30d (SPEC V24)")

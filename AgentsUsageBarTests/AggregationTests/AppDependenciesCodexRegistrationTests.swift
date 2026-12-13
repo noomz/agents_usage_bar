@@ -2,7 +2,7 @@ import Testing
 @testable import AgentsUsageBar
 import Foundation
 
-// MARK: - AppDependenciesCodexGeminiRegistrationTests (Plan 03-08 Task 3)
+// MARK: - AppDependenciesCodexRegistrationTests (Plan 03-08 Task 3)
 //
 // Plan 03-08 exercises two production behaviours that are easiest to test
 // against a hand-built registry of test-double UsageProviders (mirroring
@@ -11,12 +11,12 @@ import Foundation
 //   1. AggregateStore.init populates `hasTokensByID` from each registered
 //      provider's `capabilities.hasTokens`, exposing `hasAnyQuotaOnlyProvider`.
 //   2. AggregateStore.rollupTotals() skips providers whose hasTokens is false,
-//      so Gemini's tokensToday/costTodayUSD never leak into the cross-provider
+//      so a quota-only provider's tokensToday/costTodayUSD never leak into the cross-provider
 //      total (D-07).
 //
 // Plus a smoke test against `AppDependencies.makeProduction()` which asserts
 // the registration paths run without throwing and seed the expected
-// placeholder rows when the test host has no Codex / Gemini credentials.
+// placeholder rows when the test host has no Codex credentials.
 //
 // Composition-root integration (live HTTP, live credential files) is the
 // explicit Plan 03-09 UAT boundary; this suite verifies the actor-layer
@@ -88,8 +88,8 @@ private func makeSnapshot(
 }
 
 @MainActor
-@Suite("AppDependenciesCodexGeminiRegistrationTests")
-struct AppDependenciesCodexGeminiRegistrationTests {
+@Suite("AppDependenciesCodexRegistrationTests")
+struct AppDependenciesCodexRegistrationTests {
 
     // MARK: - Fixtures
 
@@ -97,7 +97,7 @@ struct AppDependenciesCodexGeminiRegistrationTests {
 
     // MARK: - Test 1: hasAnyQuotaOnlyProvider true when registry includes a hasTokens=false provider
 
-    @Test("hasAnyQuotaOnlyProvider_isTrue_whenRegistryIncludesGemini")
+    @Test("hasAnyQuotaOnlyProvider_isTrue_whenRegistryIncludesAntigravity")
     func hasAnyQuotaOnlyProvider_true() {
         let openrouter = StubProvider(
             id: .openrouter,
@@ -111,14 +111,14 @@ struct AppDependenciesCodexGeminiRegistrationTests {
             capabilities: ProviderCapabilities(hasQuota: true, hasCost: true, hasTokens: true, isLocal: false),
             snapshot: makeSnapshot(providerID: .codex, asOf: now, tokens: 1000, costUSD: Decimal(string: "0.50"))
         )
-        let gemini = StubProvider(
-            id: .gemini,
-            displayName: "Gemini",
+        let antigravity = StubProvider(
+            id: .antigravity,
+            displayName: "Antigravity",
             capabilities: ProviderCapabilities(hasQuota: true, hasCost: false, hasTokens: false, isLocal: false),
-            snapshot: makeSnapshot(providerID: .gemini, asOf: now, tokens: nil, costUSD: nil)
+            snapshot: makeSnapshot(providerID: .antigravity, asOf: now, tokens: nil, costUSD: nil)
         )
         let store = AggregateStore(
-            registry: [openrouter, codex, gemini],
+            registry: [openrouter, codex, antigravity],
             clock: VirtualClock(fixed: now),
             cache: StubCacheStore(),
             thresholds: ThresholdEngine(),
@@ -129,10 +129,10 @@ struct AppDependenciesCodexGeminiRegistrationTests {
 
     // MARK: - Test 2: Codex-only-tokens registry → hasAnyQuotaOnlyProvider depends on OpenRouter
 
-    @Test("hasAnyQuotaOnlyProvider_reflectsOpenRouterCapabilities_whenNoGemini")
-    func hasAnyQuotaOnlyProvider_noGemini() {
+    @Test("hasAnyQuotaOnlyProvider_reflectsOpenRouterCapabilities_whenNoAntigravity")
+    func hasAnyQuotaOnlyProvider_noAntigravity() {
         // OpenRouter's real capabilities (Plan 01.04) have hasTokens=false.
-        // When OpenRouter is in the registry without Gemini, the property
+        // When OpenRouter is in the registry without Antigravity, the property
         // is still TRUE because OpenRouter itself is quota-only by capability.
         let openrouter = StubProvider(
             id: .openrouter,
@@ -157,7 +157,7 @@ struct AppDependenciesCodexGeminiRegistrationTests {
         #expect(store.hasAnyQuotaOnlyProvider == true)
     }
 
-    // MARK: - Test 3: rollupTotals excludes Gemini's tokens/costs (D-07)
+    // MARK: - Test 3: rollupTotals excludes Antigravity's tokens/costs (D-07)
 
     @Test("rollupTotals_excludesQuotaOnlyProvider")
     func rollupTotals_excludesQuotaOnly() async {
@@ -167,16 +167,16 @@ struct AppDependenciesCodexGeminiRegistrationTests {
             capabilities: ProviderCapabilities(hasQuota: true, hasCost: true, hasTokens: true, isLocal: false),
             snapshot: makeSnapshot(providerID: .codex, asOf: now, tokens: 1000, costUSD: Decimal(string: "0.50"))
         )
-        // Gemini hasTokens=false BUT the stub fabricates tokensToday=500 +
+        // Antigravity hasTokens=false BUT the stub fabricates tokensToday=500 +
         // costTodayUSD=99.00 so we can verify D-07 actually skips it.
-        let gemini = StubProvider(
-            id: .gemini,
-            displayName: "Gemini",
+        let antigravity = StubProvider(
+            id: .antigravity,
+            displayName: "Antigravity",
             capabilities: ProviderCapabilities(hasQuota: true, hasCost: false, hasTokens: false, isLocal: false),
-            snapshot: makeSnapshot(providerID: .gemini, asOf: now, tokens: 500, costUSD: Decimal(string: "99.00"))
+            snapshot: makeSnapshot(providerID: .antigravity, asOf: now, tokens: 500, costUSD: Decimal(string: "99.00"))
         )
         let store = AggregateStore(
-            registry: [codex, gemini],
+            registry: [codex, antigravity],
             clock: VirtualClock(fixed: now),
             cache: StubCacheStore(),
             thresholds: ThresholdEngine(),
@@ -184,7 +184,7 @@ struct AppDependenciesCodexGeminiRegistrationTests {
         )
         await store.refresh(now: now)
 
-        // D-07: Gemini's tokens (500) + cost ($99.00) are EXCLUDED.
+        // D-07: Antigravity's tokens (500) + cost ($99.00) are EXCLUDED.
         #expect(store.totals.tokens == 1000)
         #expect(store.totals.costUSD == Decimal(string: "0.50"))
     }
@@ -243,7 +243,7 @@ struct AppDependenciesCodexGeminiRegistrationTests {
 
     /// Plan 03-08 smoke test — exercises the composition root end-to-end.
     ///
-    /// Two production paths exist for each new provider (Codex / Gemini):
+    /// Two production paths exist for each new provider (Codex):
     ///
     ///   (a) Provider REGISTERS — added to `registry` array, NOT seeded into
     ///       `store.providers` until first refresh. Visible in the popover
@@ -251,10 +251,10 @@ struct AppDependenciesCodexGeminiRegistrationTests {
     ///   (b) Provider does NOT register (config disabled OR credentials
     ///       absent) — Plan 03-08 seeds a placeholder row into
     ///       `store.providers` immediately so the popover always shows
-    ///       Codex/Gemini in the list with `.unauthenticated` status.
+    ///       Codex in the list with `.unauthenticated` status.
     ///
-    /// On a clean CI runner (no `~/.codex/*`, no `~/.gemini/*`) path (b)
-    /// fires for both. On a dev machine with the actual CLIs installed
+    /// On a clean CI runner (no `~/.codex/*`) path (b)
+    /// fires. On a dev machine with the actual CLIs installed
     /// path (a) may fire and the provider will NOT be in `store.providers`
     /// until refresh runs. Either path is acceptable — the invariant under
     /// test is that `makeProduction()` runs to completion without throwing

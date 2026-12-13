@@ -38,7 +38,6 @@ func TestNothingImplementedShowsEveryPlaceholder(t *testing.T) {
 		{domain.OpenRouter, domain.StatusUnauthenticated, ""},
 		{domain.Claude, domain.StatusUnauthenticated, ""},
 		{domain.Codex, domain.StatusUnauthenticated, ""},
-		{domain.Gemini, domain.StatusUnauthenticated, ""},
 		{domain.Grok, domain.StatusUnauthenticated, ""},
 		{domain.PiLocal, domain.StatusUnauthenticated, ""},
 		{domain.Ollama, domain.StatusNotRunning, ""},
@@ -94,9 +93,9 @@ func TestRegisteredProviderReplacesItsPlaceholder(t *testing.T) {
 func TestDisabledProviderHasNoRow(t *testing.T) {
 	e := env()
 	e.Preferences = settings.LoadPreferences(settings.Memory{settings.KeyProviderEnabled(domain.Claude): false})
-	e.Config = e.Config.WithPreferences(settings.LoadPreferences(settings.Memory{settings.KeyProviderEnabled(domain.Gemini): false}))
+	e.Config = e.Config.WithPreferences(settings.LoadPreferences(settings.Memory{settings.KeyProviderEnabled(domain.Grok): false}))
 	for _, p := range compose(e, nil, nil).Placeholders {
-		if p.ProviderID == domain.Claude || p.ProviderID == domain.Gemini {
+		if p.ProviderID == domain.Claude || p.ProviderID == domain.Grok {
 			t.Errorf("disabled %s has a row", p.ProviderID)
 		}
 	}

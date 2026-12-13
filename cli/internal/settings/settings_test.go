@@ -138,7 +138,7 @@ func TestGarbageThemeFallsBack(t *testing.T) {
 
 func TestProviderOrder(t *testing.T) {
 	c, m := newCLI()
-	all := "openrouter,claude,codex,antigravity,gemini,grok,pi-local,ollama,ollama-cloud,lmstudio,lms-llamacpp,llamacpp"
+	all := "openrouter,claude,codex,antigravity,grok,pi-local,ollama,ollama-cloud,lmstudio,lms-llamacpp,llamacpp"
 	if got := get(t, c, "provider-order"); got != all {
 		t.Errorf("default %s", got)
 	}
@@ -224,20 +224,38 @@ func TestUserDefaultsCoercionTable(t *testing.T) {
 	}
 }
 
+func TestRetiredGeminiSettingsAreIgnored(t *testing.T) {
+	c, m := newCLI()
+	m["provider.gemini.enabled"] = false
+	m[KeyProviderOrder] = "gemini,codex,claude"
+	order := LoadPreferences(m).ProviderOrder
+	if len(order) != 3 || order[2] != "claude" {
+		t.Errorf("order %+v", order)
+	}
+	if _, err := c.Get("provider.gemini.enabled"); err == nil {
+		t.Error("a retired provider has no setting")
+	}
+	if strings.Contains(get(t, newCLIWith(Memory{}), "provider-order"), "gemini") {
+		t.Error("default order lists gemini")
+	}
+}
+
+func newCLIWith(m Memory) CLI { return CLI{Store: m} }
+
 func TestPreferences(t *testing.T) {
 	p := LoadPreferences(Memory{
-		KeyThreshold:                      0.7,
-		KeyRefreshInterval:                "15m",
-		KeyProviderEnabled(domain.Gemini): false,
-		KeyProviderEnabled("engine.x"):    true,
-		KeyClaudeSource:                   "hook",
-		KeyBudget(domain.BudgetTotal):     float64(50),
-		"unrelated":                       true,
+		KeyThreshold:                    0.7,
+		KeyRefreshInterval:              "15m",
+		KeyProviderEnabled(domain.Grok): false,
+		KeyProviderEnabled("engine.x"):  true,
+		KeyClaudeSource:                 "hook",
+		KeyBudget(domain.BudgetTotal):   float64(50),
+		"unrelated":                     true,
 	})
 	if p.Threshold != 0.7 || p.RefreshInterval != "15m" || p.ClaudeSource != "hook" {
 		t.Errorf("%+v", p)
 	}
-	if p.IsEnabled(domain.Gemini) || !p.IsEnabled(domain.Claude) || !p.IsEnabled("engine.x") {
+	if p.IsEnabled(domain.Grok) || !p.IsEnabled(domain.Claude) || !p.IsEnabled("engine.x") {
 		t.Errorf("enabled %+v", p.ProviderEnabled)
 	}
 	if p.BudgetOverrides[domain.BudgetTotal] != 50 {
