@@ -100,7 +100,8 @@ public struct CLIUsageSession {
                 placeholderMessage: nil,
                 errorDescription: nil,
                 isLocal: isLocal,
-                hasTokens: provider.capabilities.hasTokens
+                hasTokens: provider.capabilities.hasTokens,
+                hasCost: provider.capabilities.hasCost
             )
         } catch {
             // Match AggregateStore.apply(.failure): keep last snapshot, never
@@ -117,7 +118,8 @@ public struct CLIUsageSession {
                 placeholderMessage: nil,
                 errorDescription: nil,
                 isLocal: isLocal,
-                hasTokens: provider.capabilities.hasTokens
+                hasTokens: provider.capabilities.hasTokens,
+                hasCost: provider.capabilities.hasCost
             )
         }
     }
@@ -137,10 +139,9 @@ public struct UsageReport: Sendable, Equatable {
         var tokens = 0
         var cost: Decimal = 0
         for p in providers {
-            guard p.hasTokens else { continue }
             guard let snap = p.snapshot else { continue }
-            tokens += snap.tokensToday ?? 0
-            if let c = snap.costTodayUSD { cost += c }
+            if p.hasTokens { tokens += snap.tokensToday ?? 0 }
+            if p.hasCost, let c = snap.costTodayUSD { cost += c }
         }
         return DailyTotals(tokens: tokens, costUSD: cost)
     }
@@ -159,6 +160,8 @@ public struct ProviderReport: Sendable, Equatable {
     public var errorDescription: String?
     public var isLocal: Bool
     public var hasTokens: Bool
+    /// Today USD counts in the total (OpenRouter: spend, no tokens), as in the popover header.
+    public var hasCost: Bool
 
     public init(
         id: ProviderID,
@@ -168,7 +171,8 @@ public struct ProviderReport: Sendable, Equatable {
         placeholderMessage: String?,
         errorDescription: String?,
         isLocal: Bool,
-        hasTokens: Bool
+        hasTokens: Bool,
+        hasCost: Bool? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -178,6 +182,7 @@ public struct ProviderReport: Sendable, Equatable {
         self.errorDescription = errorDescription
         self.isLocal = isLocal
         self.hasTokens = hasTokens
+        self.hasCost = hasCost ?? id.countsCostToday
     }
 
     public init(state: ProviderState, isLocal: Bool) {
@@ -212,5 +217,11 @@ extension ProviderID {
     /// Matches production `UsageProvider.capabilities.hasTokens` for known ids.
     public var contributesToTodayTotal: Bool {
         self == .claude || self == .codex || self == .piLocal || self == .grok
+    }
+
+    /// Whether this id's today USD counts in the Today total.
+    /// Matches production `UsageProvider.capabilities.hasCost` for known ids.
+    public var countsCostToday: Bool {
+        contributesToTodayTotal || self == .openrouter
     }
 }

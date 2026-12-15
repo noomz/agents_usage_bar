@@ -38,7 +38,7 @@ func TestClaudeAccountWithNoWindowsIsNoLimit(t *testing.T) {
 
 func TestHeaderCounts(t *testing.T) {
 	got := lines(compact(richReport(), ViewUsage, false, nil))
-	if got[0] != "today $273.93 spent · 233.6M tok · 05:20" {
+	if got[0] != "today $275.18 spent · 233.6M tok · 05:20" {
 		t.Error(got[0])
 	}
 	if got[1] != "1 at ≥80% · 2 at 50–79% · 1 unavailable" {

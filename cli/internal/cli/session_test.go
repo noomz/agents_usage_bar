@@ -45,6 +45,28 @@ func TestLiveFetchTotals(t *testing.T) {
 	}
 }
 
+func TestTotalsCountCostFromCostOnlyRows(t *testing.T) {
+	claude := snapshotOf(domain.Claude, 5)
+	openRouter := domain.UsageSnapshot{ProviderID: domain.OpenRouter, AsOf: fixtureAsOf, CostTodayUSD: dec("0.35"), Raw: map[string]string{}}
+	antigravity := domain.UsageSnapshot{ProviderID: domain.Antigravity, AsOf: fixtureAsOf, Raw: map[string]string{}}
+	providers := []provider.Provider{
+		&fakeProvider{id: domain.Claude, caps: domain.Capabilities{HasTokens: true, HasCost: true}, snap: claude, status: domain.OK(fixtureAsOf)},
+		&fakeProvider{id: domain.OpenRouter, caps: domain.Capabilities{HasQuota: true, HasCost: true}, snap: openRouter, status: domain.OK(fixtureAsOf)},
+		&fakeProvider{id: domain.Antigravity, caps: domain.Capabilities{HasQuota: true}, snap: antigravity, status: domain.OK(fixtureAsOf)},
+	}
+	live := Session{Providers: providers, Cache: cache.Noop{}}.Fetch(context.Background(), ProviderFilter{}, false, fixtureAsOf)
+	cached := Session{Cache: memCache{stored: map[domain.ProviderID]domain.ProviderState{
+		domain.Claude:     {ID: domain.Claude, Snapshot: &claude, Status: domain.OK(fixtureAsOf)},
+		domain.OpenRouter: {ID: domain.OpenRouter, Snapshot: &openRouter, Status: domain.OK(fixtureAsOf)},
+	}}}.Fetch(context.Background(), filterAll, true, fixtureAsOf)
+	for name, report := range map[string]UsageReport{"live": live, "cached": cached} {
+		totals := report.Totals()
+		if totals.Tokens != 5 || totals.CostUSD.Cmp(*dec("1.35")) != 0 {
+			t.Errorf("%s: %d tok, %s USD; want 5 tok, 1.35 USD", name, totals.Tokens, totals.CostUSD)
+		}
+	}
+}
+
 func TestCachedPathKeepsProvidersThisBuildDoesNotKnow(t *testing.T) {
 	store := memCache{stored: map[domain.ProviderID]domain.ProviderState{
 		"newer-app-row": {ID: "newer-app-row", DisplayName: "Newer", Status: domain.Unauthenticated()},

@@ -60,7 +60,7 @@ func timedWindow(name string, used float64, reset *time.Time, seconds float64) d
 }
 
 func okReport(id domain.ProviderID, name string, snap domain.UsageSnapshot, hasTokens bool) ProviderReport {
-	return ProviderReport{ID: id, DisplayName: name, Status: domain.OK(fixtureAsOf), Snapshot: &snap, HasTokens: hasTokens}
+	return ProviderReport{ID: id, DisplayName: name, Status: domain.OK(fixtureAsOf), Snapshot: &snap, HasTokens: hasTokens, HasCost: id.CountsCostToday()}
 }
 
 func fixtureClaude() ProviderReport {

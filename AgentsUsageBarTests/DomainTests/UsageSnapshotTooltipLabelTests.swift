@@ -232,6 +232,36 @@ struct UsageSnapshotDisplayedQuotaTests {
         #expect(snapshot.displayedQuota?.used == 0.38)
     }
 
+    /// Live 2026-12-15: caption "99% used" (Gemini 7d) over a 53% bar and a 1h 20m reset
+    /// (Gemini 5h), while `aub` showed 99% 7d with its 1d 22h reset.
+    @Test func antigravityBarAndResetFollowItsMostUsedWindow() {
+        let weeklyReset = now.addingTimeInterval(46 * 3600)
+        let snapshot = UsageSnapshot(
+            providerID: .antigravity, asOf: now, tokensToday: nil, costTodayUSD: nil, balanceUSD: nil,
+            quota: Quota(used: 0.99, limit: 1, remaining: 0.01), raw: [:],
+            quotaWindows: [
+                QuotaWindow(name: "Gemini Models 7d", utilization: 0.99, resetsAt: weeklyReset),
+                QuotaWindow(name: "Gemini Models 5h", utilization: 0.53, resetsAt: now.addingTimeInterval(80 * 60)),
+                QuotaWindow(name: "Claude and GPT models 7d", utilization: 0, resetsAt: nil),
+            ]
+        )
+        #expect(snapshot.quotaUsageCaption == "99% used")
+        #expect(snapshot.displayedQuota?.used == 0.99)
+        #expect(snapshot.displayedResetsAt == weeklyReset)
+    }
+
+    @Test func claudeResetFollowsItsFiveHourBar() {
+        let fiveHourReset = now.addingTimeInterval(3 * 3600)
+        let snapshot = snap(
+            quota: Quota(used: 0.62, limit: 1, remaining: 0.38),
+            windows: [
+                QuotaWindow(name: "7d", utilization: 0.62, resetsAt: now.addingTimeInterval(3600)),
+                QuotaWindow(name: "5h", utilization: 0.38, resetsAt: fiveHourReset),
+            ]
+        )
+        #expect(snapshot.displayedResetsAt == fiveHourReset)
+    }
+
     @Test func nonClaudeWindowsLeaveStoredQuota() {
         let snapshot = snap(
             quota: Quota(used: 0.80, limit: 1, remaining: 0.20),

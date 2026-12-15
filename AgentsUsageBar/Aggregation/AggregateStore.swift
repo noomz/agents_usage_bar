@@ -433,7 +433,6 @@ public final class AggregateStore {
         }
 
         lastTick = now
-        rollupTotals()
         var events = authEvents(for: polled, now: now)
         events += await fireThresholdNotificationsIfNeeded(now: now, previousSnapshots: previousSnapshots)
         events += await firePaceNotificationsIfNeeded(now: now)
@@ -578,6 +577,9 @@ public final class AggregateStore {
                 )
             }
         }
+        // The header must move with the rows: results land one provider at a time and
+        // the slowest fetch (agy /usage) can take over 10 s.
+        rollupTotals()
     }
 
     /// Sums `costTodayUSD` and `tokensToday` across all provider snapshots,
