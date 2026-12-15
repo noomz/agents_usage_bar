@@ -102,6 +102,33 @@ struct SpyThresholdEngine: Sendable {
     }
 }
 
+/// Provider whose fetch waits until `release()`: stands in for a slow `agy /usage`.
+final actor GatedProvider: UsageProvider {
+    nonisolated let id: ProviderID
+    nonisolated let displayName = "Slow"
+    nonisolated let capabilities = ProviderCapabilities(hasQuota: true, hasCost: false, hasTokens: false, isLocal: false)
+    private var released = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    init(id: ProviderID) { self.id = id }
+
+    func status() -> ProviderStatus { .unauthenticated }
+
+    func fetch(now: Date) async throws -> UsageSnapshot {
+        if !released {
+            await withCheckedContinuation { waiters.append($0) }
+        }
+        return UsageSnapshot(providerID: id, asOf: now, tokensToday: nil, costTodayUSD: nil,
+                             balanceUSD: nil, quota: nil, raw: [:])
+    }
+
+    func release() {
+        released = true
+        waiters.forEach { $0.resume() }
+        waiters.removeAll()
+    }
+}
+
 // MARK: - Helpers
 
 private func makeSnapshot(
@@ -314,6 +341,35 @@ struct AggregateStoreTests {
         #expect(store.totals.tokens == 200)
         let expectedCost = Decimal(string: "1.80")!
         #expect(store.totals.costUSD == expectedCost)
+    }
+
+    /// Live 2026-12-15: the Claude row showed the new poll while the header still summed
+    /// the old one, until agy /usage (the slowest fetch) returned.
+    @Test("totals move with each applied row, not after the slowest provider")
+    func totalsFollowEachAppliedRow() async throws {
+        let now = Date()
+        let fastID = ProviderID(rawValue: "fast")
+        let fast = FakeProvider(
+            id: fastID, displayName: "Fast",
+            result: .success(makeSnapshot(providerID: fastID, now: now, tokens: 10, costUSD: 2))
+        )
+        let slow = GatedProvider(id: ProviderID(rawValue: "slow"))
+        let store = AggregateStore(
+            registry: [fast, slow],
+            clock: VirtualClock(fixed: now),
+            cache: AggFakeCacheStore(),
+            thresholds: ThresholdEngine(),
+            notifications: NoopNotificationManager()
+        )
+
+        let refresh = Task { await store.refresh(now: now) }
+        for _ in 0..<500 where store.providers[fastID]?.snapshot == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(store.providers[fastID]?.snapshot != nil)
+        #expect(store.totals.costUSD == 2)
+        await slow.release()
+        await refresh.value
     }
 
     // MARK: refresh fan-out

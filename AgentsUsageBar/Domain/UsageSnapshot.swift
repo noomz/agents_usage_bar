@@ -183,9 +183,10 @@ public struct UsageSnapshot: Sendable, Equatable, Codable {
         self.periodSpendUSD = periodSpendUSD
     }
 
-    /// Glance-bar quota: prefer the 5-hour session window so the fill matches the
-    /// reset countdown caption. Falls back to stored `quota` (`max(5h, 7d)` / Codex
-    /// primary) when no 5h window exists. Notifications keep using `quota`.
+    /// Glance-bar quota. Claude prefers its 5-hour session window. Every other provider
+    /// shows stored `quota` (the most-used window), the same figure as its caption and
+    /// `aub`: Antigravity's "Gemini Models 5h" once drew 53% under a "99% used" caption.
+    /// Notifications keep using `quota`.
     public var displayedQuota: Quota? {
         if let accounts, !accounts.isEmpty {
             guard let used = accounts.compactMap({ $0.displayedQuota?.used }).max() else {
@@ -193,11 +194,22 @@ public struct UsageSnapshot: Sendable, Equatable, Codable {
             }
             return Quota(used: used, limit: 1.0, remaining: max(0, 1.0 - used))
         }
-        let fiveHour = quotaWindows?.filter(\.isFiveHour).compactMap(\.utilization) ?? []
+        let fiveHour = providerID == .claude
+            ? quotaWindows?.filter(\.isFiveHour).compactMap(\.utilization) ?? []
+            : []
         if let used = fiveHour.max() {
             return Quota(used: used, limit: 1.0, remaining: max(0, 1.0 - used))
         }
         return quota
+    }
+
+    /// Reset next to the glance bar: the window the bar draws, else the soonest reset.
+    public var displayedResetsAt: Date? {
+        let windows = quotaWindows ?? []
+        if let used = displayedQuota?.used, let shown = windows.first(where: { $0.utilization == used }) {
+            return shown.resetsAt
+        }
+        return windows.compactMap(\.resetsAt).min()
     }
 
     /// Secondary-line caption when a provider has quota but no today tokens/cost

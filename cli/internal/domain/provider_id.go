@@ -52,6 +52,12 @@ func (id ProviderID) ContributesToTodayTotal() bool {
 	return id == Claude || id == Codex || id == PiLocal || id == Grok
 }
 
+// CountsCostToday says whether this id's today USD counts in the Today total.
+// OpenRouter reports spend but no tokens.
+func (id ProviderID) CountsCostToday() bool {
+	return id.ContributesToTodayTotal() || id == OpenRouter
+}
+
 // EngineSlug is the slug used in `[engine.<slug>]`.
 func (id ProviderID) EngineSlug() string {
 	return strings.TrimPrefix(string(id), enginePrefix)

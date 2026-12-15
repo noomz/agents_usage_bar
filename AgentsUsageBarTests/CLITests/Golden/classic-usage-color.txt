@@ -1,4 +1,4 @@
-Today total          233,604,843 tokens      $273.93
+Today total          233,604,843 tokens      $275.18
 Total excludes quota-only providers
 ─────────────────────────────────────────────────────────
 OpenRouter           [31m███████████████████░[0m  94%

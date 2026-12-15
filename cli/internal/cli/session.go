@@ -37,12 +37,14 @@ type ProviderReport struct {
 	ErrorDescription   *string
 	IsLocal            bool
 	HasTokens          bool
+	HasCost            bool
 }
 
 func reportFromState(s domain.ProviderState, isLocal bool) ProviderReport {
 	return ProviderReport{
 		ID: s.ID, DisplayName: s.DisplayName, Status: s.Status, Snapshot: s.Snapshot,
 		PlaceholderMessage: s.PlaceholderMessage, IsLocal: isLocal, HasTokens: s.ID.ContributesToTodayTotal(),
+		HasCost: s.ID.CountsCostToday(),
 	}
 }
 
@@ -50,22 +52,23 @@ func reportFromSeed(seed provider.PlaceholderSeed) ProviderReport {
 	return ProviderReport{
 		ID: seed.ProviderID, DisplayName: seed.DisplayName, Status: seed.Status,
 		PlaceholderMessage: seed.PlaceholderMessage, IsLocal: seed.ProviderID.IsLocalRuntime(),
-		HasTokens: seed.ProviderID.ContributesToTodayTotal(),
+		HasTokens: seed.ProviderID.ContributesToTodayTotal(), HasCost: seed.ProviderID.CountsCostToday(),
 	}
 }
 
-// Totals sums token-reporting rows.
+// Totals sums tokens from token-reporting rows and USD from cost-reporting rows,
+// as the app header does (OpenRouter has spend but no tokens).
 func (r UsageReport) Totals() domain.DailyTotals {
 	tokens := 0
 	cost := decimal.Decimal{}
 	for _, p := range r.Providers {
-		if !p.HasTokens || p.Snapshot == nil {
+		if p.Snapshot == nil {
 			continue
 		}
-		if p.Snapshot.TokensToday != nil {
+		if p.HasTokens && p.Snapshot.TokensToday != nil {
 			tokens += *p.Snapshot.TokensToday
 		}
-		if p.Snapshot.CostTodayUSD != nil {
+		if p.HasCost && p.Snapshot.CostTodayUSD != nil {
 			cost = cost.Add(*p.Snapshot.CostTodayUSD)
 		}
 	}
@@ -182,7 +185,7 @@ func fetchOne(ctx context.Context, p provider.Provider, now time.Time, previous 
 	if err == nil {
 		return ProviderReport{
 			ID: p.ID(), DisplayName: p.DisplayName(), Status: status, Snapshot: &snapshot,
-			IsLocal: caps.IsLocal, HasTokens: caps.HasTokens,
+			IsLocal: caps.IsLocal, HasTokens: caps.HasTokens, HasCost: caps.HasCost,
 		}
 	}
 	if previous != nil {
@@ -190,6 +193,6 @@ func fetchOne(ctx context.Context, p provider.Provider, now time.Time, previous 
 	}
 	return ProviderReport{
 		ID: p.ID(), DisplayName: p.DisplayName(), Status: domain.Errored(domain.ProviderErrorFrom(err)),
-		IsLocal: caps.IsLocal, HasTokens: caps.HasTokens,
+		IsLocal: caps.IsLocal, HasTokens: caps.HasTokens, HasCost: caps.HasCost,
 	}
 }

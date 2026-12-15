@@ -95,7 +95,7 @@ struct CompactTextRendererTests {
     @Test("header counts each account row and every ! row")
     func headerCounts() {
         let lines = Self.render().split(separator: "\n").map(String.init)
-        #expect(lines[0] == "today $273.93 spent · 233.6M tok · 05:20")
+        #expect(lines[0] == "today $275.18 spent · 233.6M tok · 05:20")
         // ≥80: OpenRouter 94. 50–79: Codex 69, Ollama Cloud 62. !: Grok.
         #expect(lines[1] == "1 at ≥80% · 2 at 50–79% · 1 unavailable")
     }

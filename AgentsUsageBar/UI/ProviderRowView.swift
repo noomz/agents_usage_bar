@@ -215,12 +215,8 @@ public struct ProviderRowView: View {
     ///
     /// Format: `Resets Xd Yh` (≥ 24h), `Resets Xh Ym` (< 24h), `Resets Xm`, `Resets <1m`.
     private func resetsText(_ snapshot: UsageSnapshot?, now: Date) -> String {
-        guard let windows = snapshot?.quotaWindows,
-              let soonest = windows.compactMap(\.resetsAt).min()
-        else {
-            return "Resets —"
-        }
-        return ResetCountdown.phrase(until: soonest, now: now)
+        guard let resetsAt = snapshot?.displayedResetsAt else { return "Resets —" }
+        return ResetCountdown.phrase(until: resetsAt, now: now)
     }
 }
 
