@@ -2,7 +2,7 @@
 #
 # build-local.sh — Build AgentsUsageBar for LOCAL use (no Apple cert).
 #
-# Produces an ad-hoc-signed Release .app and installs it to ~/Applications.
+# Produces an ad-hoc-signed Release .app and installs it where you choose.
 # No Developer ID, no notarization, no Gatekeeper prompt (quarantine stripped).
 #
 # Why ad-hoc WITHOUT hardened runtime (`--options runtime`):
@@ -22,6 +22,7 @@
 #
 set -euo pipefail
 
+ORIG_PWD="$PWD"
 cd "$(dirname "$0")/.."
 
 SCHEME="AgentsUsageBar"
@@ -29,20 +30,21 @@ PROJECT="AgentsUsageBar.xcodeproj"
 DD="build/dd"
 APP="$DD/Build/Products/Release/$SCHEME.app"
 
-usage() { echo "usage: $0 [--dest <dir>]" >&2; exit 2; }
+usage() { echo "usage: $0 [--dest <dir>]"; }
 
 DEST_DIR=""
+DEST_GIVEN=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dest) [ $# -ge 2 ] || usage; DEST_DIR="$2"; shift 2 ;;
-    --dest=*) DEST_DIR="${1#--dest=}"; shift ;;
-    -h|--help) usage ;;
-    *) usage ;;
+    --dest) [ $# -ge 2 ] || { usage >&2; exit 2; }; DEST_DIR="$2"; DEST_GIVEN=1; shift 2 ;;
+    --dest=*) DEST_DIR="${1#--dest=}"; DEST_GIVEN=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
   esac
 done
 
 # Ask before the build, so an unattended build is never left waiting for an answer.
-if [ -z "$DEST_DIR" ]; then
+if [ "$DEST_GIVEN" -eq 0 ]; then
   if [ ! -t 0 ]; then
     echo "No terminal to ask where to install. Pass --dest /Applications or --dest ~/Applications." >&2
     exit 2
@@ -51,17 +53,31 @@ if [ -z "$DEST_DIR" ]; then
   echo "  1) /Applications (default)"
   echo "  2) $HOME/Applications"
   echo "  3) another directory"
-  read -r -p "Choice [1]: " choice
+  read -r -p "Choice [1]: " choice || { echo; echo "No answer." >&2; exit 2; }
   case "${choice:-1}" in
     1) DEST_DIR="/Applications" ;;
     2) DEST_DIR="$HOME/Applications" ;;
-    3) read -r -p "Directory: " DEST_DIR ;;
+    3) read -r -p "Directory: " DEST_DIR || { echo; echo "No answer." >&2; exit 2; } ;;
     *) echo "Unknown choice: $choice" >&2; exit 2 ;;
   esac
 fi
-DEST_DIR="${DEST_DIR/#\~/$HOME}"
 [ -n "$DEST_DIR" ] || { echo "Empty destination." >&2; exit 2; }
-DEST="${DEST_DIR%/}/$SCHEME.app"
+# Expand only ~ and ~/…; a relative path is relative to where the script was run.
+# shellcheck disable=SC2088 # matching a literal ~ on purpose
+case "$DEST_DIR" in
+  "~"|"~/"*) DEST_DIR="$HOME${DEST_DIR#\~}" ;;
+esac
+case "$DEST_DIR" in
+  /*) ;;
+  *) DEST_DIR="$ORIG_PWD/$DEST_DIR" ;;
+esac
+DEST_DIR="${DEST_DIR%/}"
+DEST="${DEST_DIR:-}/$SCHEME.app"
+# Fail before a minutes-long build, not after it.
+if ! mkdir -p "${DEST_DIR:-/}" 2>/dev/null || [ ! -w "${DEST_DIR:-/}" ]; then
+  echo "Cannot write to ${DEST_DIR:-/}." >&2
+  exit 2
+fi
 
 echo "==> Building $SCHEME (Release, no signing)…"
 rm -rf "$DD"
