@@ -53,7 +53,7 @@ After that, updates should arrive through **Sparkle**: when a new EdDSA-signed r
 
 > **Upgrading from v0.1.4–v0.1.17:** those DMGs crashed at launch ([#15](https://github.com/noomz/agents_usage_bar/issues/15)), so they can't auto-update. Download **v0.1.18 or later** by hand and replace the app.
 
-To build and install from source without an Apple certificate, run `scripts/build-local.sh`. It asks where to install (`/Applications` by default, or `~/Applications`); `--dest <dir>` skips the question.
+To build and install from source without an Apple certificate, run `scripts/build-local.sh`. It asks where to install: `/Applications` by default, `~/Applications`, or any directory. `--dest <dir>` skips the question.
 
 **Requirements:** macOS 14 Sonoma or newer.
 
