@@ -1,22 +1,33 @@
 name: CI
-on: [push, pull_request]
+# Push runs only on main: a PR push already gets its pull_request run, and the duplicate
+# push run doubled the macOS jobs waiting in GitHub's arm64 queue (PR #85).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same PR replaces its running CI; main runs always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secret-scan:
     name: Secret leak check (SEC-04)
-    runs-on: macos-15
+    runs-on: ubuntu-latest   # grep/sed only; keeps it out of the macOS arm64 queue
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Reject literal API keys and real email addresses in source
         # SEC-04 and SPEC V24. The patterns and allowlist live in the script only.
         run: bash scripts/check-secrets.sh
 
   cfg-06-check:
     name: CFG-06 — no shell RC file references
-    runs-on: macos-15
+    runs-on: ubuntu-latest   # grep only
     needs: [secret-scan]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: CFG-06 — no shell RC file references in source
         run: |
           set -euo pipefail
@@ -49,7 +60,7 @@ jobs:
     runs-on: xcode-27   # same toolchain as release.yml (#60)
     needs: [secret-scan, cfg-06-check]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '27.0'
@@ -82,8 +93,8 @@ jobs:
       run:
         working-directory: cli
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: cli/go.mod
           cache: false
@@ -117,7 +128,7 @@ jobs:
     runs-on: macos-15
     needs: [secret-scan]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Assert REL-09 — only network.client entitlement is present
         run: |
           set -euo pipefail
