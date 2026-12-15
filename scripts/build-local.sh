@@ -15,7 +15,10 @@
 #   lane uses `--options runtime`, where a Developer ID cert satisfies library
 #   validation.)
 #
-# Usage:  ./scripts/build-local.sh
+# Usage:  ./scripts/build-local.sh [--dest <dir>]
+#
+#   Asks where to install: /Applications (default), ~/Applications, or a path.
+#   --dest <dir> skips the question; without a terminal, --dest is required.
 #
 set -euo pipefail
 
@@ -25,7 +28,40 @@ SCHEME="AgentsUsageBar"
 PROJECT="AgentsUsageBar.xcodeproj"
 DD="build/dd"
 APP="$DD/Build/Products/Release/$SCHEME.app"
-DEST="$HOME/Applications/$SCHEME.app"
+
+usage() { echo "usage: $0 [--dest <dir>]" >&2; exit 2; }
+
+DEST_DIR=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dest) [ $# -ge 2 ] || usage; DEST_DIR="$2"; shift 2 ;;
+    --dest=*) DEST_DIR="${1#--dest=}"; shift ;;
+    -h|--help) usage ;;
+    *) usage ;;
+  esac
+done
+
+# Ask before the build, so an unattended build is never left waiting for an answer.
+if [ -z "$DEST_DIR" ]; then
+  if [ ! -t 0 ]; then
+    echo "No terminal to ask where to install. Pass --dest /Applications or --dest ~/Applications." >&2
+    exit 2
+  fi
+  echo "Install $SCHEME.app to:"
+  echo "  1) /Applications (default)"
+  echo "  2) $HOME/Applications"
+  echo "  3) another directory"
+  read -r -p "Choice [1]: " choice
+  case "${choice:-1}" in
+    1) DEST_DIR="/Applications" ;;
+    2) DEST_DIR="$HOME/Applications" ;;
+    3) read -r -p "Directory: " DEST_DIR ;;
+    *) echo "Unknown choice: $choice" >&2; exit 2 ;;
+  esac
+fi
+DEST_DIR="${DEST_DIR/#\~/$HOME}"
+[ -n "$DEST_DIR" ] || { echo "Empty destination." >&2; exit 2; }
+DEST="${DEST_DIR%/}/$SCHEME.app"
 
 echo "==> Building $SCHEME (Release, no signing)…"
 rm -rf "$DD"
@@ -54,7 +90,7 @@ codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"
 
 echo "==> Installing to ${DEST}…"
-mkdir -p "$HOME/Applications"
+mkdir -p "$(dirname "$DEST")"
 rm -rf "$DEST"
 cp -R "$APP" "$DEST"
 xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true
@@ -63,5 +99,11 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
   "$DEST/Contents/Info.plist" 2>/dev/null || echo '?')"
 
 echo "==> Done. Installed $SCHEME $VERSION → $DEST"
+# Two copies share one bundle id; Launch Services may open the other one.
+for other in "/Applications/$SCHEME.app" "$HOME/Applications/$SCHEME.app"; do
+  if [ "$other" != "$DEST" ] && [ -d "$other" ]; then
+    echo "    Note: another copy is still at $other"
+  fi
+done
 echo "    Launch:  open \"$DEST\""
 echo "    (menu bar app — icon appears top-right, no Dock icon / window)"
