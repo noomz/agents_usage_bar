@@ -184,8 +184,8 @@ public struct UsageSnapshot: Sendable, Equatable, Codable {
     }
 
     /// Glance-bar quota. Claude prefers its 5-hour session window. Every other provider
-    /// shows stored `quota` (the most-used window), the same figure as its caption and
-    /// `aub`: Antigravity's "Gemini Models 5h" once drew 53% under a "99% used" caption.
+    /// shows stored `quota`, the same figure as its caption: Antigravity's
+    /// "Gemini Models 5h" once drew 53% under a "99% used" caption.
     /// Notifications keep using `quota`.
     public var displayedQuota: Quota? {
         if let accounts, !accounts.isEmpty {
@@ -206,8 +206,8 @@ public struct UsageSnapshot: Sendable, Equatable, Codable {
     /// Reset next to the glance bar: the window the bar draws, else the soonest reset.
     public var displayedResetsAt: Date? {
         let windows = quotaWindows ?? []
-        if let used = displayedQuota?.used, let shown = windows.first(where: { $0.utilization == used }) {
-            return shown.resetsAt
+        if let shown = displayedQuota?.fraction, let window = windows.first(where: { $0.utilization == shown }) {
+            return window.resetsAt
         }
         return windows.compactMap(\.resetsAt).min()
     }

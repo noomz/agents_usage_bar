@@ -136,12 +136,8 @@ public struct ProviderRowView: View {
 
                 // Reset countdown + relative timestamp.
                 //
-                // G-01 (UAT 2026-05-18): the countdown reads the soonest
-                // `resetsAt` across all `quotaWindows`. Codex provides
-                // primary+secondary windows (rollout or wham/usage path);
-                // Antigravity provides per-model buckets. OpenRouter / Claude
-                // currently emit no `quotaWindows`, so `resetsText` returns
-                // "Resets —" — preserving the prior literal for those rows.
+                // The countdown belongs to the window the bar draws
+                // (`UsageSnapshot.displayedResetsAt`); "Resets —" without windows.
                 HStack(spacing: 8) {
                     RelativeTimestampLabel(date: state.lastSuccess, now: now, isStale: isStale)
                     Spacer()
@@ -208,10 +204,8 @@ public struct ProviderRowView: View {
         return "bal " + bal.formatted(.currency(code: "USD"))
     }
 
-    /// Countdown to the soonest `quotaWindows[*].resetsAt`. Returns "Resets —"
-    /// when the snapshot has no quotaWindows or every window's `resetsAt` is
-    /// nil (OpenRouter, Claude). When the soonest reset is already in the
-    /// past, returns "Resets now" until the next poll rebases the window.
+    /// Countdown to `displayedResetsAt`, or "Resets —" when there is none.
+    /// A reset already in the past reads "Resets now" until the next poll rebases it.
     ///
     /// Format: `Resets Xd Yh` (≥ 24h), `Resets Xh Ym` (< 24h), `Resets Xm`, `Resets <1m`.
     private func resetsText(_ snapshot: UsageSnapshot?, now: Date) -> String {

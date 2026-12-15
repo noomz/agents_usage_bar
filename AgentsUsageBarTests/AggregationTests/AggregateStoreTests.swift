@@ -363,6 +363,7 @@ struct AggregateStoreTests {
         )
 
         let refresh = Task { await store.refresh(now: now) }
+        defer { Task { await slow.release() } }
         for _ in 0..<500 where store.providers[fastID]?.snapshot == nil {
             try await Task.sleep(for: .milliseconds(10))
         }

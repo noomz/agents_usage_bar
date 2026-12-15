@@ -582,13 +582,11 @@ public final class AggregateStore {
         rollupTotals()
     }
 
-    /// Sums `costTodayUSD` and `tokensToday` across all provider snapshots,
-    /// excluding providers whose `ProviderCapabilities.hasTokens == false`
-    /// (Plan 03-08 D-07 — quota-only providers contribute 0
-    /// tokens AND 0 USD to the cross-provider total). `nil` tokens within a
-    /// snapshot are treated as 0 (OpenRouter does not report token counts).
+    /// Sums `tokensToday` from providers with `hasTokens` and `costTodayUSD` from
+    /// providers with `hasCost` (D-07, V70): OpenRouter adds spend but no tokens,
+    /// quota-only providers add nothing. `nil` values count as 0.
     ///
-    /// The exclusion uses the init-time `hasTokensByID` snapshot rather than
+    /// The exclusions use the init-time `hasTokensByID` / `hasCostByID` snapshots rather than
     /// re-reading `UsageProvider.capabilities` (which would require an actor
     /// hop). Providers not present in `hasTokensByID` (cache-restored
     /// placeholders without a registered actor) are included by default —

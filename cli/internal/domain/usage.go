@@ -159,7 +159,8 @@ type UsageSnapshot struct {
 	PeriodSpendUSD *PeriodSpend
 }
 
-// DisplayedQuota is the glance-bar quota: the 5-hour window when one exists, else Quota.
+// DisplayedQuota is the glance-bar quota: Claude's 5-hour window when one exists, else Quota.
+// Only Claude prefers 5h: Antigravity's "Gemini Models 5h" also ends in " 5h".
 func (s UsageSnapshot) DisplayedQuota() *Quota {
 	if len(s.Accounts) > 0 {
 		var best *float64
@@ -179,7 +180,7 @@ func (s UsageSnapshot) DisplayedQuota() *Quota {
 	}
 	var best *float64
 	for _, w := range s.QuotaWindows {
-		if w.IsFiveHour() && w.Utilization != nil && (best == nil || *w.Utilization > *best) {
+		if s.ProviderID == Claude && w.IsFiveHour() && w.Utilization != nil && (best == nil || *w.Utilization > *best) {
 			best = w.Utilization
 		}
 	}

@@ -103,9 +103,15 @@ func TestDisplayedQuota(t *testing.T) {
 	if got := s.DisplayedQuota().Used; got != 0.3 {
 		t.Errorf("%v", got)
 	}
-	s = UsageSnapshot{Quota: &Quota{Used: 0.9, Limit: 1}, QuotaWindows: []QuotaWindow{{Name: "5h", Utilization: fp(0.1)}}}
+	s = UsageSnapshot{ProviderID: Claude, Quota: &Quota{Used: 0.9, Limit: 1}, QuotaWindows: []QuotaWindow{{Name: "5h", Utilization: fp(0.1)}}}
 	if got := s.DisplayedQuota().Used; got != 0.1 {
 		t.Errorf("%v", got)
+	}
+	s = UsageSnapshot{ProviderID: Antigravity, Quota: &Quota{Used: 0.99, Limit: 1}, QuotaWindows: []QuotaWindow{
+		{Name: "Gemini Models 7d", Utilization: fp(0.99)}, {Name: "Gemini Models 5h", Utilization: fp(0.53)},
+	}}
+	if got := s.DisplayedQuota().Used; got != 0.99 {
+		t.Errorf("antigravity bar follows its caption: %v", got)
 	}
 	s = UsageSnapshot{Quota: &Quota{Used: 0.9, Limit: 1}}
 	if got := s.DisplayedQuota().Used; got != 0.9 {
