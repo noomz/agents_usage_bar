@@ -33,7 +33,7 @@
     {
       "providerID": "antigravity",
       "displayName": "Antigravity",
-      "detectionDescription": "Install the Antigravity CLI and sign in with agy. AUB reads model quota and reset times from agy /usage.",
+      "detectionDescription": "Install the Antigravity CLI and sign in with agy. AUB reads model quota from agy /usage and today's tokens from local conversation transcripts.",
       "envSnippet": "# No environment variables required.",
       "envNote": "AUB detects the agy executable and its existing sign-in.",
       "tomlSnippet": "# No TOML configuration required.",

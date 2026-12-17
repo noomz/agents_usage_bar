@@ -47,15 +47,16 @@ func (id ProviderID) IsLocalRuntime() bool {
 	return strings.HasPrefix(string(id), enginePrefix)
 }
 
-// ContributesToTodayTotal says whether this id's snapshot counts in the Today total.
+// ContributesToTodayTotal says whether this id's token count belongs in the Today total.
+// Antigravity has tokens and no spend. OpenRouter is the opposite: see CountsCostToday.
 func (id ProviderID) ContributesToTodayTotal() bool {
-	return id == Claude || id == Codex || id == PiLocal || id == Grok
+	return id == Claude || id == Codex || id == PiLocal || id == Grok || id == Antigravity
 }
 
 // CountsCostToday says whether this id's today USD counts in the Today total.
-// OpenRouter reports spend but no tokens.
+// OpenRouter reports spend but no tokens. Antigravity reports tokens but no spend.
 func (id ProviderID) CountsCostToday() bool {
-	return id.ContributesToTodayTotal() || id == OpenRouter
+	return id == Claude || id == Codex || id == PiLocal || id == Grok || id == OpenRouter
 }
 
 // EngineSlug is the slug used in `[engine.<slug>]`.

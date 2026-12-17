@@ -51,7 +51,7 @@ func (p *Provider) hasLogin() bool {
 func (*Provider) ID() domain.ProviderID { return domain.Antigravity }
 func (*Provider) DisplayName() string   { return "Antigravity" }
 func (*Provider) Capabilities() domain.Capabilities {
-	return domain.Capabilities{HasQuota: true}
+	return domain.Capabilities{HasQuota: true, HasTokens: true}
 }
 
 func (p *Provider) Fetch(ctx context.Context, now time.Time) (domain.UsageSnapshot, domain.ProviderStatus, error) {
@@ -84,7 +84,22 @@ func (p *Provider) Fetch(ctx context.Context, now time.Time) (domain.UsageSnapsh
 			snap.Quota = q
 		}
 	}
+	snap.TokensToday = countedTokens(p.home, now)
 	return snap, domain.OK(now), nil
+}
+
+// countedTokens is TodayTokens, with a missing brain directory reported as zero
+// so a signed-in install with no conversations yet still publishes a count.
+func countedTokens(home string, now time.Time) *int {
+	if tokens := tokensToday(home, now); tokens != nil {
+		return tokens
+	}
+	root := filepath.Join(home, ".gemini", "antigravity-cli", "brain")
+	if _, err := os.Lstat(root); os.IsNotExist(err) {
+		zero := 0
+		return &zero
+	}
+	return nil
 }
 
 func fail(kind domain.ProviderErrorKind, message string) (domain.UsageSnapshot, domain.ProviderStatus, error) {

@@ -22,6 +22,7 @@ import (
 	"github.com/noomz/agents_usage_bar/cli/internal/paths"
 	"github.com/noomz/agents_usage_bar/cli/internal/provider"
 	"github.com/noomz/agents_usage_bar/cli/internal/providers"
+	"github.com/noomz/agents_usage_bar/cli/internal/providers/antigravity"
 	"github.com/noomz/agents_usage_bar/cli/internal/settings"
 	"github.com/noomz/agents_usage_bar/cli/internal/swiftjson"
 )
@@ -257,7 +258,29 @@ func (a *App) fetchReport(prefs settings.Preferences, c UsageCmd, now time.Time)
 	if c.Freshness == FreshnessAuto {
 		cached = len(cache.NewFile(a.Layout.CacheFile(), a.dayKeys()).LoadAll()) > 0
 	}
-	return a.session(prefs, cached).Fetch(context.Background(), c.Filter, cached, now)
+	report := a.session(prefs, cached).Fetch(context.Background(), c.Filter, cached, now)
+	// The menu-bar cache is written by the app, which does not read Antigravity
+	// transcripts. `aub usage` is what the tokens widget calls, and it stays on
+	// the cache, so the count is filled here from local files. No network.
+	return fillAntigravityTokens(a.Layout.Home, now, report)
+}
+
+func fillAntigravityTokens(home string, now time.Time, report UsageReport) UsageReport {
+	tokens := antigravity.TodayTokens(home, now)
+	if tokens == nil {
+		return report
+	}
+	for i := range report.Providers {
+		row := &report.Providers[i]
+		if row.ID != domain.Antigravity || row.Snapshot == nil {
+			continue
+		}
+		snap := *row.Snapshot
+		snap.TokensToday = tokens
+		row.Snapshot = &snap
+		row.HasTokens = true
+	}
+	return report
 }
 
 func (a *App) runUsage(c UsageCmd) (int, error) {

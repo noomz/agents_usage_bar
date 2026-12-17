@@ -169,7 +169,7 @@ Settings writes go to the same `aub.*` UserDefaults keys as the GUI. API keys ar
 
 ### Antigravity quota
 
-Install the [Antigravity CLI](https://antigravity.google/) and sign in with `agy`. Restart AUB after signing in. The menu bar and `aub` show model-group quota and reset times, not token totals or spend. To fetch quota now, run `aub quota antigravity --live`.
+Install the [Antigravity CLI](https://antigravity.google/) and sign in with `agy`. Restart AUB after signing in. The menu bar and `aub` show model-group quota and reset times. `aub` also adds today's tokens from each conversation transcript (`input_tokens` + `output_tokens` + `cache_read_tokens` on planner responses). Antigravity does not report spend. To fetch now, run `aub quota antigravity --live`.
 
 AUB runs `agy` to fetch quota. Antigravity handles its own sign-in and talks to Google directly. AUB does not read the Antigravity token.
 
