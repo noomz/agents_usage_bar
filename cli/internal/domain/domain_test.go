@@ -132,6 +132,15 @@ func TestQuotaUsageCaption(t *testing.T) {
 	}
 }
 
+func TestAntigravityCountsTokensNotCost(t *testing.T) {
+	if !Antigravity.ContributesToTodayTotal() || Antigravity.CountsCostToday() {
+		t.Fatal("antigravity tokens belong in the today total and its cost does not")
+	}
+	if !OpenRouter.CountsCostToday() || OpenRouter.ContributesToTodayTotal() {
+		t.Fatal("openrouter still reports spend and not tokens")
+	}
+}
+
 func TestProviderIDs(t *testing.T) {
 	want := []ProviderID{"openrouter", "claude", "codex", "antigravity", "grok", "pi-local", "ollama", "ollama-cloud", "lmstudio", "lms-llamacpp", "llamacpp"}
 	if !reflect.DeepEqual(AllKnown, want) {

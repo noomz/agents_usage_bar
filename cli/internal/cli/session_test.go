@@ -3,6 +3,8 @@ package cli
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -114,6 +116,33 @@ func TestFetchErrorKeepsCacheAndHidesText(t *testing.T) {
 	row := Session{Providers: []provider.Provider{p}, Cache: store}.Fetch(context.Background(), filterAll, false, fixtureAsOf).Providers[0]
 	if row.ErrorDescription != nil || row.Snapshot == nil || row.Snapshot.Quota.Used != 0.4 || row.Status.Kind != domain.StatusStale {
 		t.Errorf("%+v", row)
+	}
+}
+
+func TestFillAntigravityTokensFromTranscripts(t *testing.T) {
+	home := t.TempDir()
+	now := time.Date(2026, 12, 17, 15, 4, 0, 0, time.FixedZone("ICT", 7*3600))
+	dir := filepath.Join(home, ".gemini", "antigravity-cli", "brain", "c", ".system_generated", "logs")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	line := `{"type":"PLANNER_RESPONSE","created_at":"2026-12-17T02:00:00Z","input_tokens":10,"output_tokens":3,"cache_read_tokens":20}` + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "transcript_full.jsonl"), []byte(line), 0600); err != nil {
+		t.Fatal(err)
+	}
+	snap := domain.UsageSnapshot{ProviderID: domain.Antigravity, AsOf: now, Raw: map[string]string{}}
+	report := UsageReport{Providers: []ProviderReport{{ID: domain.Antigravity, DisplayName: "Antigravity", Snapshot: &snap}}}
+	got := fillAntigravityTokens(home, now, report)
+	if got.Providers[0].Snapshot.TokensToday == nil || *got.Providers[0].Snapshot.TokensToday != 33 || !got.Providers[0].HasTokens {
+		t.Fatalf("%+v", got.Providers[0])
+	}
+	if got.Totals().Tokens != 33 {
+		t.Fatalf("total %d", got.Totals().Tokens)
+	}
+	empty := domain.UsageSnapshot{ProviderID: domain.Antigravity, AsOf: now, Raw: map[string]string{}}
+	bareReport := UsageReport{Providers: []ProviderReport{{ID: domain.Antigravity, Snapshot: &empty}}}
+	if bare := fillAntigravityTokens(t.TempDir(), now, bareReport); bare.Providers[0].Snapshot.TokensToday != nil {
+		t.Fatal("a home with no transcripts must leave the cached count unset")
 	}
 }
 

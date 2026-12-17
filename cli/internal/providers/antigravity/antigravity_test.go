@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strconv"
 	"testing"
 	"time"
 
@@ -48,8 +49,11 @@ exec /bin/cat "$HOME/usage.json"`)
 	if reset := snap.QuotaWindows[3].ResetsAt; reset == nil || !reset.Equal(wantReset) {
 		t.Fatalf("reset = %v, want %v", reset, wantReset)
 	}
-	if snap.TokensToday != nil || snap.CostTodayUSD != nil || snap.Quota == nil || snap.Quota.Used != 1 {
+	if snap.TokensToday == nil || *snap.TokensToday != 0 || snap.CostTodayUSD != nil || snap.Quota == nil || snap.Quota.Used != 1 {
 		t.Fatalf("wrong totals or aggregate quota: %+v", snap)
+	}
+	if caps := p.Capabilities(); !caps.HasTokens || caps.HasCost || !caps.HasQuota {
+		t.Fatalf("capabilities: %+v", caps)
 	}
 }
 
@@ -128,4 +132,64 @@ func fakeCLI(t *testing.T, script string) *Provider {
 		t.Fatal("didn't discover agy on PATH")
 	}
 	return p.(*Provider)
+}
+
+func TestFetchIncludesTodaysTranscriptTokens(t *testing.T) {
+	p := fakeCLI(t, `exec /bin/cat "$HOME/usage.json"`)
+	data, err := os.ReadFile("../../../../AgentsUsageBarTests/ProvidersAntigravityTests/Fixtures/usage.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(p.home, "usage.json"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 17, 15, 4, 0, 0, time.FixedZone("ICT", 7*3600))
+	writeTranscript(t, p.home, "today", ""+
+		plannerLine("2026-12-17T02:00:00Z", 10, 20, 3)+
+		`{"type":"GENERIC","created_at":"2026-12-17T02:00:01Z","input_tokens":1000,"output_tokens":1000,"cache_read_tokens":1000}`+"\n"+
+		plannerLine("2026-12-16T16:00:00Z", 1000, 0, 0)+
+		plannerLine("2026-12-17T17:30:00Z", 1000, 0, 0)+
+		`{"type":"PLANNER_RESPONSE","created_at":"2026-12-17T03:00:00Z","input_tokens":2.0,"output_tokens":4,"cache_read_tokens":-5}`+"\n"+
+		`{"type": "PLANNER_RESPONSE","created_at":"2026-12-17T03:00:01Z","input_tokens":9,"output_tokens":9,"cache_read_tokens":9}`+"\n")
+	writeTranscript(t, p.home, "other", plannerLine("2026-12-17T04:00:00Z", 1, 2, 4))
+	short := filepath.Join(p.home, ".gemini", "antigravity-cli", "brain", "today", ".system_generated", "logs", "transcript.jsonl")
+	if err := os.WriteFile(short, []byte(plannerLine("2026-12-17T02:00:00Z", 999999, 0, 0)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	linked := filepath.Join(p.home, ".gemini", "antigravity-cli", "brain", "linked", ".system_generated", "logs")
+	if err := os.MkdirAll(linked, 0700); err != nil {
+		t.Fatal(err)
+	}
+	outside := filepath.Join(p.home, "outside.jsonl")
+	if err := os.WriteFile(outside, []byte(plannerLine("2026-12-17T02:00:00Z", 999999, 0, 0)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(linked, "transcript_full.jsonl")); err != nil {
+		t.Fatal(err)
+	}
+
+	snap, status, err := p.Fetch(context.Background(), now)
+	if err != nil || status.Kind != domain.OK(now).Kind {
+		t.Fatalf("fetch status=%+v err=%v", status, err)
+	}
+	// 10+20+3 today, 2.0+4 with the negative cache dropped, and 1+2+4 in the other file.
+	if snap.TokensToday == nil || *snap.TokensToday != 46 || len(snap.QuotaWindows) != 4 {
+		t.Fatalf("tokens=%v windows=%d", snap.TokensToday, len(snap.QuotaWindows))
+	}
+}
+
+func plannerLine(stamp string, in, cache, out int) string {
+	return `{"type":"PLANNER_RESPONSE","created_at":"` + stamp + `","input_tokens":` + strconv.Itoa(in) +
+		`,"output_tokens":` + strconv.Itoa(out) + `,"cache_read_tokens":` + strconv.Itoa(cache) + "}\n"
+}
+
+func writeTranscript(t *testing.T, home, id, body string) {
+	t.Helper()
+	dir := filepath.Join(home, ".gemini", "antigravity-cli", "brain", id, ".system_generated", "logs")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "transcript_full.jsonl"), []byte(body), 0600); err != nil {
+		t.Fatal(err)
+	}
 }
