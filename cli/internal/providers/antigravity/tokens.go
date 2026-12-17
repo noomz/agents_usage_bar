@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -30,16 +31,25 @@ func tokensToday(home string, now time.Time) *int {
 		return nil
 	}
 	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
-	end := start.Add(24 * time.Hour)
+	end := start.AddDate(0, 0, 1)
 	total := 0
 	walkErr := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.Type()&os.ModeSymlink != 0 {
+		if err != nil {
+			if path == root {
+				return err
+			}
 			if d != nil && d.IsDir() {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if d.IsDir() || !isTranscript(path) {
+		if d.Type()&os.ModeSymlink != 0 {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if d.IsDir() || !d.Type().IsRegular() || !isTranscript(path) {
 			return nil
 		}
 		n, ok := sumTranscript(path, start, end)
@@ -62,25 +72,74 @@ func isTranscript(path string) bool {
 	return filepath.Base(logs) == "logs" && filepath.Base(filepath.Dir(logs)) == ".system_generated"
 }
 
+const maxTranscriptLine = 4 << 20
+
 func sumTranscript(path string, start, end time.Time) (int, bool) {
 	f, err := os.Open(path)
 	if err != nil {
 		return 0, false
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64*1024), 4<<20)
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return 0, false
+	}
+	r := bufio.NewReaderSize(f, 64*1024)
 	total := 0
-	for sc.Scan() {
-		n, ok := plannerTokens(sc.Bytes(), start, end)
-		if ok {
-			total += n
+	for {
+		line, err := nextTranscriptLine(r)
+		if len(line) > 0 {
+			n, ok := plannerTokens(line, start, end)
+			if ok {
+				total += n
+			}
+		}
+		if err == io.EOF {
+			return total, true
+		}
+		if err != nil {
+			return total, true
 		}
 	}
-	if sc.Err() != nil {
-		return total, true
+}
+
+// nextTranscriptLine returns the next line without its newline. A line longer
+// than maxTranscriptLine is discarded so a huge tool row cannot drop the
+// planner responses after it.
+func nextTranscriptLine(r *bufio.Reader) ([]byte, error) {
+	var buf []byte
+	skipped := false
+	for {
+		frag, err := r.ReadSlice('\n')
+		if !skipped && overflows(len(buf), len(frag), maxTranscriptLine) {
+			skipped = true
+			buf = nil
+		}
+		if !skipped && len(frag) > 0 {
+			buf = append(buf, frag...)
+		}
+		if err == bufio.ErrBufferFull {
+			continue
+		}
+		if skipped {
+			return nil, err
+		}
+		return trimNL(buf), err
 	}
-	return total, true
+}
+
+func overflows(have, add, max int) bool {
+	return have > max || add > max-have
+}
+
+func trimNL(b []byte) []byte {
+	if len(b) > 0 && b[len(b)-1] == '\n' {
+		b = b[:len(b)-1]
+	}
+	if len(b) > 0 && b[len(b)-1] == '\r' {
+		b = b[:len(b)-1]
+	}
+	return b
 }
 
 func plannerTokens(line []byte, start, end time.Time) (int, bool) {
