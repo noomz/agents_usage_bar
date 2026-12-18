@@ -183,27 +183,16 @@ extension AUBCommand {
         let theme = try resolveTheme(flag: opts.theme).theme
         let report = await makeSession().fetch(filter: opts.filter, cached: opts.cached)
         let color = CLIFormat.shouldColor(noColor: opts.noColor)
-        if color, theme == .prism || theme == .arcade,
-           ProcessInfo.processInfo.environment["AUB_ANIMATE"] == "1",
+        if color, ProcessInfo.processInfo.environment["AUB_ANIMATE"] == "1",
            let width = CompactTextRenderer.terminalWidth(environment: [:]), width >= 10 {
-            await animate(theme: theme)
+            for frame in theme.introFrames {
+                fputs(frame + "\r", stdout)
+                fflush(stdout)
+                try await Task.sleep(for: .milliseconds(70))
+            }
         }
         fputs(theme.render(report, view: quotaOnly ? .quota : .usage, color: color), stdout)
         return 0
-    }
-
-    private static func animate(theme: CLITheme) async {
-        let frames = theme == .prism
-            ? ["▁        ", "▁▂▃      ", "▁▂▃▅     ", "▁▂▃▅▇    ", "▁▂▃▅▇▅▃  ", "▁▂▃▅▇▅▃▂▁"]
-            : ["  ▄   ▄  ", " ▄▄█ █▄▄ ", " ▄█████▄ ", "▄█ ▀ ▀ █▄", "▄█ ─ ─ █▄", "▄█ ▀ ▀ █▄"]
-        for frame in frames {
-            let line = theme == .prism
-                ? MeterPalette.gradient(frame, color: true)
-                : MeterPalette.paint(frame, code: 121, color: true)
-            fputs(line + "\r", stdout)
-            fflush(stdout)
-            try? await Task.sleep(for: .milliseconds(70))
-        }
     }
 
     private static func resolveTheme(flag: CLITheme?) throws -> CLITheme.Selection {

@@ -46,25 +46,54 @@ func TestHeaderCounts(t *testing.T) {
 	}
 }
 
-func TestPrismAndArcadeRenderers(t *testing.T) {
-	for _, theme := range []domain.CLITheme{domain.ThemePrism, domain.ThemeArcade} {
-		usage := renderCompactTheme(theme, richReport(), ViewUsage, false, nil, time.UTC, nil)
-		if !strings.Contains(usage, "1 at ≥80% · 2 at 50–79% · 1 unavailable") || !strings.Contains(usage, "OpenRouter") || !strings.Contains(usage, "! Grok") {
-			t.Errorf("%s usage omitted report content: %s", theme, usage)
+func TestMeterThemes(t *testing.T) {
+	for _, tc := range []struct {
+		theme      domain.CLITheme
+		art, meter string
+	}{
+		{domain.ThemePrism, "▁▂▃▅▇▅▃▂▁", "█▍"},
+		{domain.ThemeArcade, "AUB  /  USAGE", "▰▱"},
+		{domain.ThemeLunar, "▄██▄", "━◆┄"},
+		{domain.ThemeDeck, "(✳)═══════(✳)", "▮▮·"},
+		{domain.ThemeBonsai, "╲━━━╋━━╯", "╱╲╱╲✿"},
+	} {
+		usage := renderCompactTheme(tc.theme, richReport(), ViewUsage, false, nil, time.UTC, nil)
+		for _, part := range []string{tc.art, tc.meter, "94% credits", "! Grok", "1 at ≥80% · 2 at 50–79% · 1 unavailable"} {
+			if !strings.Contains(usage, part) {
+				t.Errorf("%s usage missing %q: %s", tc.theme, part, usage)
+			}
 		}
-		if theme == domain.ThemePrism && (!strings.Contains(usage, "▁▂▃▅▇▅▃▂▁") || !strings.Contains(usage, "█▍")) {
-			t.Errorf("prism accents missing: %s", usage)
+		quota := renderCompactTheme(tc.theme, richReport(), ViewQuota, false, nil, time.UTC, nil)
+		if !strings.Contains(quota, "QUOTA") || strings.Contains(quota, "today ") || strings.Contains(usage+quota, "\x1b") {
+			t.Errorf("%s unexpected plain report: %s", tc.theme, quota)
 		}
-		if theme == domain.ThemeArcade && (!strings.Contains(usage, "AUB  /  USAGE") || !strings.Contains(usage, "▰")) {
-			t.Errorf("arcade accents missing: %s", usage)
+		width := 40
+		narrow := renderCompactTheme(tc.theme, richReport(), ViewUsage, false, &width, time.UTC, nil)
+		if strings.Contains(narrow, tc.art) {
+			t.Errorf("%s kept the header art in a narrow terminal", tc.theme)
 		}
-		quota := renderCompactTheme(theme, richReport(), ViewQuota, false, nil, time.UTC, nil)
-		if !strings.Contains(quota, "1 at ≥80% · 2 at 50–79% · 1 unavailable") || !strings.Contains(quota, "QUOTA") || strings.Contains(quota, "today ") {
-			t.Errorf("%s quota omitted report content: %s", theme, quota)
-		}
-		colored := renderCompactTheme(theme, richReport(), ViewUsage, true, nil, time.UTC, nil)
+		colored := renderCompactTheme(tc.theme, richReport(), ViewUsage, true, nil, time.UTC, nil)
 		if !strings.Contains(colored, "\x1b[38;5;204m94%") {
-			t.Errorf("%s ANSI colors missing", theme)
+			t.Errorf("%s ANSI colors missing", tc.theme)
+		}
+	}
+}
+
+func TestMeterEndpoints(t *testing.T) {
+	l := fitLayout(nil, nil)
+	for _, tc := range []struct {
+		theme       domain.CLITheme
+		empty, full string
+	}{
+		{domain.ThemeLunar, "┄┄┄┄┄┄┄┄┄┄", "━━━━━━━━━◆"},
+		{domain.ThemeDeck, "··········", "▮▮▮▮▮▮▮▮▮▮"},
+		{domain.ThemeBonsai, "··········", "╱╲╱╲✿╲╱╲╱✿"},
+	} {
+		for i, want := range []string{tc.empty + "   0%", tc.full + " 100%"} {
+			got := l.renderTheme(line{name: "Codex", gauge: barGauge(float64(i))}, false, tc.theme)
+			if !strings.Contains(got, want) {
+				t.Errorf("%s missing %q in %q", tc.theme, want, got)
+			}
 		}
 	}
 }

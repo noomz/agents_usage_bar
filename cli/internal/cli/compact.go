@@ -125,7 +125,7 @@ func renderCompactTheme(theme domain.CLITheme, report UsageReport, view View, co
 	if view == ViewUsage {
 		totals = headerTotals(report, loc)
 	}
-	out := themeHeader(theme, totals, severityLine(lines), width, layout.totalWidth(), color)
+	out := themeHeader(theme, totals, severityLine(lines), width, layout, color)
 	if len(providers) == 0 {
 		message := "no providers enabled"
 		if report.Source == SourceCached {
@@ -193,7 +193,8 @@ func prismText(text string, width int, color bool) string {
 	return out.String()
 }
 
-func themeHeader(theme domain.CLITheme, totals, summary string, width *int, ruleWidth int, color bool) []string {
+func themeHeader(theme domain.CLITheme, totals, summary string, width *int, layout layout, color bool) []string {
+	ruleWidth := layout.totalWidth()
 	lines := []string{summary}
 	if totals != "" {
 		lines = []string{totals, summary}
@@ -205,8 +206,9 @@ func themeHeader(theme domain.CLITheme, totals, summary string, width *int, rule
 		ruleWidth = min(ruleWidth, *width)
 	}
 	contentWidth := max(chars(totals), chars(summary))
+	fits := func(offset int) bool { return width == nil || contentWidth+offset <= *width }
 	if theme == domain.ThemePrism {
-		if width == nil || contentWidth+11 <= *width {
+		if fits(11) {
 			if totals == "" {
 				totals = "QUOTA"
 			}
@@ -214,22 +216,76 @@ func themeHeader(theme domain.CLITheme, totals, summary string, width *int, rule
 		}
 		return append(lines, prismText(strings.Repeat("─", ruleWidth), ruleWidth, color))
 	}
-	if width == nil || contentWidth+10 <= *width {
-		title := "AUB  /  USAGE"
-		if totals == "" {
-			title, totals = "AUB  /  QUOTA", "Quota windows"
+	mode, title := "USAGE", totals
+	if totals == "" {
+		mode, title = "QUOTA", "Quota windows"
+	}
+	if theme == domain.ThemeArcade {
+		if fits(10) {
+			lines = []string{
+				color256(" ▄▄███▄▄ ", 121, color) + " " + color256("AUB  /  "+mode, 221, color),
+				color256("█ ▀   ▀ █", 121, color) + " " + title,
+				color256(" ▀▀███▀▀ ", 121, color) + " " + summary,
+			}
 		}
-		lines = []string{
-			color256(" ▄▄███▄▄ ", 121, color) + " " + color256(title, 221, color),
-			color256("█ ▀   ▀ █", 121, color) + " " + totals,
-			color256(" ▀▀███▀▀ ", 121, color) + " " + summary,
+		rule := strings.Repeat("▀▄", ruleWidth/2)
+		if ruleWidth%2 != 0 {
+			rule += "▀"
+		}
+		return append(lines, color256(rule, 221, color))
+	}
+	if theme == domain.ThemeLunar {
+		if fits(31) {
+			lines = []string{
+				color256("    ·    ✦        ", 189, color) + color256("▄██▄", 221, color) + color256("    ˚  ", 189, color) + color256("  A U B   /   "+mode, 141, color),
+				color256("      ▂▅▇▅▂    ", 105, color) + color256("▁▃▅", 141, color) + color256("▀██▀", 221, color) + color256("  ▂▄▂  ", 141, color) + "  " + color256(title, 189, color),
+				color256("▁▂▄▆████████▆▄▃", 105, color) + color256("▅███▇▅▄▅▇███▅▂", 141, color) + "  " + summary,
+			}
+		}
+		return append(lines, color256(strings.Repeat("─", ruleWidth), 141, color))
+	}
+	if theme == domain.ThemeDeck {
+		if fits(20) {
+			lines = []string{
+				color256("╭───────────────╮", 180, color) + "   " + color256("▶ PLAY    AUB  /  "+mode, 221, color),
+				color256("│ ", 180, color) + color256("(✳)═══════(✳)", 221, color) + color256(" │", 180, color) + "   " + title,
+				color256("╰───┴───────┴───╯", 180, color) + "   " + summary,
+			}
+		}
+		var scale string
+		if fits(20) && layout.barWidth >= 10 {
+			scale = color256(layout.deckScale(), 243, color)
+		} else {
+			scale = color256(strings.Repeat("─", ruleWidth), 243, color)
+		}
+		return append(lines, scale)
+	}
+	if theme == domain.ThemeBonsai {
+		if fits(21) {
+			lines = []string{
+				color256("      ▂▄", 113, color) + color256("✿", 218, color) + color256("▄▂   ▂▄▂  ", 113, color) + "  " + color256("A U B   /   "+mode, 218, color),
+				color256("   ▄█", 113, color) + color256("✿", 218, color) + color256("███", 113, color) + color256("╲", 180, color) + color256("▅██", 113, color) + color256("✿", 218, color) + color256("██▀  ", 113, color) + "  " + title,
+				color256("  ▀▀▀▀", 113, color) + color256("╲━━━╋━━╯     ", 180, color) + "  " + summary,
+			}
+		}
+		if fits(21) && ruleWidth >= 24 {
+			return append(lines, color256("     ▄▄▄▄╱▄▄▄▄     ", 180, color)+color256("  ──❧"+strings.Repeat("─", ruleWidth-24), 113, color))
+		}
+		return append(lines, color256(strings.Repeat("─", ruleWidth), 113, color))
+	}
+	return lines
+}
+
+func (l layout) deckScale() string {
+	ticks := []byte(spaces(l.barWidth))
+	ticks[0] = '0'
+	copy(ticks[l.barWidth-3:], "100")
+	if l.barWidth >= 18 {
+		for i, label := range []string{"25", "50", "75"} {
+			copy(ticks[(i+1)*l.barWidth/4-1:], label)
 		}
 	}
-	rule := strings.Repeat("▀▄", ruleWidth/2)
-	if ruleWidth%2 != 0 {
-		rule += "▀"
-	}
-	return append(lines, color256(rule, 221, color))
+	return spaces(l.nameWidth+3) + string(ticks)
 }
 
 // siTokens is `232.4M`; below 1000 the plain count. It rounds before picking the unit so
@@ -768,7 +824,7 @@ func fitLayout(lines []line, width *int) layout {
 
 func (l layout) renderTheme(row line, color bool, theme domain.CLITheme) string {
 	if row.problem != "" {
-		if theme == domain.ThemePrism || theme == domain.ThemeArcade {
+		if theme != domain.ThemeCompact {
 			return color256("! "+l.fitName(row.name)+" "+row.problem, 204, color)
 		}
 		return paint("! "+l.fitName(row.name)+" "+row.problem, domain.BandCritical, color)
@@ -784,15 +840,22 @@ func (l layout) renderTheme(row line, color bool, theme domain.CLITheme) string 
 			bar = paint(fill, sev.band(), color) + paint(track, domain.BandNone, color)
 			percentage = pct
 		} else {
-			index := themeSeverityColor(sev)
+			index := themeSeverityColor(sev, theme)
 			glyph = color256(sev.glyph(), index, color)
 			percentage = color256(pct, index, color)
-			if theme == domain.ThemePrism {
+			filled := int(math.Round(min(1, max(0, row.gauge.fraction)) * float64(l.barWidth)))
+			switch theme {
+			case domain.ThemePrism:
 				fill, track := eighthBar(row.gauge.fraction, l.barWidth)
 				bar = prismText(fill, l.barWidth, color) + color256(strings.Repeat("·", chars(track)), 243, color)
-			} else {
-				filled := int(math.Round(min(1, max(0, row.gauge.fraction)) * float64(l.barWidth)))
+			case domain.ThemeArcade:
 				bar = color256(strings.Repeat("▰", filled), index, color) + color256(strings.Repeat("▱", l.barWidth-filled), 243, color)
+			case domain.ThemeLunar:
+				bar = lunarMeter(filled, l.barWidth, color)
+			case domain.ThemeDeck:
+				bar = deckMeter(filled, l.barWidth, color)
+			case domain.ThemeBonsai:
+				bar = bonsaiMeter(filled, l.barWidth, color)
 			}
 		}
 		out = glyph + " " + l.fitName(row.name) + " " + bar + " " + spaces(4-chars(pct)) + percentage
@@ -821,15 +884,55 @@ func (l layout) renderTheme(row line, color bool, theme domain.CLITheme) string 
 	return trimTrailingSpaces(out)
 }
 
-func themeSeverityColor(s severity) int {
+func themeSeverityColor(s severity, theme domain.CLITheme) int {
 	switch s {
 	case severityCritical:
 		return 204
 	case severityWarning:
 		return 221
+	}
+	switch theme {
+	case domain.ThemeLunar:
+		return 189
+	case domain.ThemeDeck, domain.ThemeBonsai:
+		return 113
 	default:
 		return 121
 	}
+}
+
+func lunarMeter(filled, width int, color bool) string {
+	if filled == 0 {
+		return color256(strings.Repeat("┄", width), 244, color)
+	}
+	return color256(strings.Repeat("━", max(0, filled-3)), 105, color) +
+		color256(strings.Repeat("━", min(2, filled-1)), 141, color) +
+		color256("◆", 189, color) + color256(strings.Repeat("┄", width-filled), 244, color)
+}
+
+func deckMeter(filled, width int, color bool) string {
+	green := min(filled, width/2)
+	amberEnd := min(filled, 4*width/5)
+	return color256(strings.Repeat("▮", green), 113, color) +
+		color256(strings.Repeat("▮", amberEnd-green), 221, color) +
+		color256(strings.Repeat("▮", filled-amberEnd), 204, color) +
+		color256(strings.Repeat("·", width-filled), 244, color)
+}
+
+func bonsaiMeter(filled, width int, color bool) string {
+	var out strings.Builder
+	for start := 0; start < filled; start += 5 {
+		leaves := []rune("╱╲╱╲")
+		if start%2 != 0 {
+			leaves = []rune("╲╱╲╱")
+		}
+		out.WriteString(color256(string(leaves[:min(4, filled-start)]), 113, color))
+		if filled-start >= 5 {
+			out.WriteString(color256("✿", 218, color))
+		}
+	}
+	out.WriteString(color256(strings.Repeat("·", width-filled), 244, color))
+	return out.String()
 }
 
 func (l layout) fitName(name string) string {

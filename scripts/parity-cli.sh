@@ -84,7 +84,7 @@ normalize() {
 CASES=()
 add() { CASES+=("$(printf '%s\x1f' "$@")"); }
 
-for theme in compact classic prism arcade; do
+for theme in compact classic prism arcade lunar deck bonsai; do
   add "usage-$theme" -- usage --cached --theme "$theme" --no-color
   add "quota-$theme" -- quota --cached --theme "$theme" --no-color
   add "limits-$theme" -- limits --cached --theme "$theme" --no-color
@@ -148,7 +148,7 @@ done
 add stats-csv-provider-as-value -- stats --csv claude
 
 # @tty runs under a pseudo-terminal, which turns colour on and exercises terminal detection.
-for theme in compact classic prism arcade; do
+for theme in compact classic prism arcade lunar deck bonsai; do
   add "tty-usage-$theme" -- @tty usage --cached --theme "$theme"
   add "tty-quota-$theme" -- @tty quota --cached --theme "$theme"
 done
@@ -259,13 +259,13 @@ in_home() { # home-name case-suffix args...
 }
 
 for home in full variants grok-balance grok-nothing openrouter-no-cost schema1 schema2 schema9 corrupt bad-row empty history-file history-noperm; do
-  for theme in compact classic prism arcade; do
+  for theme in compact classic prism arcade lunar deck bonsai; do
     in_home "$home" "usage-$theme" usage --cached --no-color --theme "$theme"
     in_home "$home" "quota-$theme" quota --cached --no-color --theme "$theme"
     in_home "$home" "usage-all-$theme" usage --cached --no-color --theme "$theme" --provider all
     in_home "$home" "quota-all-$theme" quota --cached --no-color --theme "$theme" --provider all
   done
-  for theme in prism arcade; do
+  for theme in prism arcade lunar deck bonsai; do
     in_home "$home" "tty-usage-$theme" @tty usage --cached --theme "$theme"
     in_home "$home" "tty-quota-$theme" @tty quota --cached --theme "$theme"
   done

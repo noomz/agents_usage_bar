@@ -125,7 +125,7 @@ public enum AUBCommand: Equatable, Sendable {
       --cached        Read the menu-bar cache (default; no live fetch)
       --live          Fetch providers now (slow; ignores the cache)
       --provider ID   Restrict to one provider, or 'all'
-      --theme NAME    CLI theme: compact (default) | classic | prism | arcade
+      --theme NAME    CLI theme: compact (default) | classic | prism | arcade | lunar | deck | bonsai
       --prefix PATH   Install symlink into PATH (install only)
       --days N        Stats range length, ending today (default 14)
       --since DATE    Stats range start, yyyy-MM-dd
@@ -134,7 +134,7 @@ public enum AUBCommand: Equatable, Sendable {
 
     Environment:
       AUB_THEME       CLI theme when --theme is absent (overrides the cli-theme setting)
-      AUB_ANIMATE     Set to 1 for a short Prism or Arcade intro in a color terminal
+      AUB_ANIMATE     Set to 1 for a short theme intro in a color terminal
       NO_COLOR        Disable ANSI colors and animation, like --no-color
 
     Providers:

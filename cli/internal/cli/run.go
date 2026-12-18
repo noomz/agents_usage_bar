@@ -307,7 +307,7 @@ func (a *App) runUsage(c UsageCmd) (int, error) {
 	}
 	color := a.shouldColor(c.NoColor)
 	animate, _ := a.Env("AUB_ANIMATE")
-	if color && animate == "1" && (selection.Theme == domain.ThemePrism || selection.Theme == domain.ThemeArcade) {
+	if color && animate == "1" {
 		if columns, tty := a.Terminal(); tty && columns >= 10 {
 			writeThemeAnimation(a.Stdout, selection.Theme)
 		}
@@ -317,18 +317,26 @@ func (a *App) runUsage(c UsageCmd) (int, error) {
 }
 
 func writeThemeAnimation(out io.Writer, theme domain.CLITheme) {
-	frames := []string{"▁        ", "▁▂▃      ", "▁▂▃▅     ", "▁▂▃▅▇    ", "▁▂▃▅▇▅▃  ", "▁▂▃▅▇▅▃▂▁"}
-	if theme == domain.ThemeArcade {
-		frames = []string{"  ▄   ▄  ", " ▄▄█ █▄▄ ", " ▄█████▄ ", "▄█ ▀ ▀ █▄", "▄█ ─ ─ █▄", "▄█ ▀ ▀ █▄"}
+	var frames []string
+	var color int
+	switch theme {
+	case domain.ThemePrism:
+		frames = []string{"▁        ", "▁▂▃      ", "▁▂▃▅     ", "▁▂▃▅▇    ", "▁▂▃▅▇▅▃  ", "▁▂▃▅▇▅▃▂▁"}
+	case domain.ThemeArcade:
+		frames, color = []string{"  ▄   ▄  ", " ▄▄█ █▄▄ ", " ▄█████▄ ", "▄█ ▀ ▀ █▄", "▄█ ─ ─ █▄", "▄█ ▀ ▀ █▄"}, 121
+	case domain.ThemeLunar:
+		frames, color = []string{"·        ", "─·       ", "━─✦      ", "━━─✦     ", " ━━━─✦   ", "   ━━━─✦ "}, 189
+	case domain.ThemeDeck:
+		frames, color = []string{"(+)═══(+)", "(×)═══(×)", "(✳)═══(✳)", "(+)═══(+)", "(×)═══(×)", "(✳)═══(✳)"}, 221
+	case domain.ThemeBonsai:
+		frames, color = []string{"    ·    ", "    ╽    ", "   ╲┃    ", "   ╲┃╱   ", "  ❀╲┃╱❀  ", "  ✿╲┃╱✿  "}, 218
 	}
 	for _, frame := range frames {
-		var colored string
 		if theme == domain.ThemePrism {
-			colored = prismText(frame, 9, true)
+			fmt.Fprint(out, prismText(frame, 9, true), "\r")
 		} else {
-			colored = color256(frame, 121, true)
+			fmt.Fprint(out, color256(frame, color, true), "\r")
 		}
-		fmt.Fprint(out, colored, "\r")
 		time.Sleep(70 * time.Millisecond)
 	}
 }
@@ -467,6 +475,9 @@ var themeSummaries = map[domain.CLITheme]string{
 	domain.ThemeClassic: "Original multi-line layout",
 	domain.ThemePrism:   "Spectrum bars with a gradient header",
 	domain.ThemeArcade:  "Pixel robot with tiled quota meters",
+	domain.ThemeLunar:   "Moonlit peaks and comet trails",
+	domain.ThemeDeck:    "Tape reels and segmented level meters",
+	domain.ThemeBonsai:  "Flowering branches with petal markers",
 }
 
 // resolveTheme is --theme, then AUB_THEME, then the setting, then compact. Lower sources are

@@ -40,7 +40,7 @@ struct CLIThemeSelectionTests {
         let result = resolve(env: "fancy", setting: .classic)
         #expect(result == .failure(.unknownThemeEnv("fancy")))
         #expect(AUBParseError.unknownThemeEnv("fancy").description
-                == "AUB_THEME: unknown CLI theme 'fancy'; expected compact|classic|prism|arcade")
+                == "AUB_THEME: unknown CLI theme 'fancy'; expected compact|classic|prism|arcade|lunar|deck|bonsai")
     }
 
     @Test("lower sources are not read when a higher one wins")
@@ -69,6 +69,9 @@ struct CLIThemeSelectionTests {
             "  classic  Original multi-line layout",
             "● prism    Spectrum bars with a gradient header",
             "  arcade   Pixel robot with tiled quota meters",
+            "  lunar    Moonlit peaks and comet trails",
+            "  deck     Tape reels and segmented level meters",
+            "  bonsai   Flowering branches with petal markers",
             "active: prism (from AUB_THEME)",
             "",
         ].joined(separator: "\n"))
@@ -80,19 +83,24 @@ struct CLIThemeSelectionTests {
     @Test("themes JSON listing")
     func listJSON() throws {
         let json = try CLITheme.renderListJSON(active: .init(theme: .prism, source: .env))
-        #expect(json == #"{"active":"prism","source":"env","themes":[{"default":true,"description":"One row per provider with severity glyphs","name":"compact"},{"default":false,"description":"Original multi-line layout","name":"classic"},{"default":false,"description":"Spectrum bars with a gradient header","name":"prism"},{"default":false,"description":"Pixel robot with tiled quota meters","name":"arcade"}]}"# + "\n")
+        #expect(json == #"{"active":"prism","source":"env","themes":[{"default":true,"description":"One row per provider with severity glyphs","name":"compact"},{"default":false,"description":"Original multi-line layout","name":"classic"},{"default":false,"description":"Spectrum bars with a gradient header","name":"prism"},{"default":false,"description":"Pixel robot with tiled quota meters","name":"arcade"},{"default":false,"description":"Moonlit peaks and comet trails","name":"lunar"},{"default":false,"description":"Tape reels and segmented level meters","name":"deck"},{"default":false,"description":"Flowering branches with petal markers","name":"bonsai"}]}"# + "\n")
     }
 
-    @Test("Prism and Arcade retain report values and hide decoration in narrow headers", arguments: [CLITheme.prism, .arcade])
-    func meterThemes(_ theme: CLITheme) {
+    @Test("Meter themes retain report values and hide artwork in narrow headers", arguments: [
+        (CLITheme.prism, "▁▂▃▅▇▅▃▂▁", "█▊·"),
+        (.arcade, "█ ▀   ▀ █", "▰▱"),
+        (.lunar, "▄██▄", "━◆┄"),
+        (.deck, "(✳)═══════(✳)", "▮▮·"),
+        (.bonsai, "╲━━━╋━━╯", "╱╲╱╲✿"),
+    ])
+    func meterThemes(_ theme: CLITheme, mark: String, meter: String) {
         func render(_ view: CLIView, width: Int = 80, color: Bool = false) -> String {
             CompactTextRenderer.render(CLIReportFixture.rich(), view: view, color: color, width: width, style: theme)
         }
         let usage = render(.usage)
         let quota = render(.quota)
-        let mark = theme == .prism ? "▁▂▃▅▇▅▃▂▁" : "█ ▀   ▀ █"
         #expect(usage.contains(mark))
-        #expect(usage.contains(theme == .prism ? "█▊·" : "▰▱"))
+        #expect(usage.contains(meter))
         #expect(usage.contains("94% credits"))
         #expect(usage.contains("! Grok"))
         #expect(!usage.contains("\u{001B}"))
@@ -103,9 +111,25 @@ struct CLIThemeSelectionTests {
         #expect(render(.usage, color: true).contains("\u{001B}[38;5;204m94%"))
     }
 
+    @Test("Empty and full meters use the same width", arguments: [
+        (CLITheme.lunar, "┄┄┄┄┄┄┄┄┄┄", "━━━━━━━━━◆"),
+        (.deck, "··········", "▮▮▮▮▮▮▮▮▮▮"),
+        (.bonsai, "··········", "╱╲╱╲✿╲╱╲╱✿"),
+    ])
+    func meterBounds(_ theme: CLITheme, empty: String, full: String) {
+        let layout = CompactTextRenderer.Layout.fit([], width: nil)
+        func row(_ fraction: Double) -> String {
+            layout.render(.row(name: "Codex", gauge: .bar(fraction), label: "5h", reset: nil, money: nil),
+                          color: false, style: theme)
+        }
+        #expect(row(0).contains(empty + "   0%"))
+        #expect(row(1).contains(full + " 100%"))
+        #expect(row(0).count == row(1).count)
+    }
+
     @Test("help text documents --theme and env")
     func help() {
-        #expect(AUBCommand.helpText.contains("  --theme NAME    CLI theme: compact (default) | classic | prism | arcade\n"))
+        #expect(AUBCommand.helpText.contains("  --theme NAME    CLI theme: compact (default) | classic | prism | arcade | lunar | deck | bonsai\n"))
         #expect(AUBCommand.helpText.contains("AUB_THEME"))
         #expect(AUBCommand.helpText.contains("NO_COLOR"))
         #expect(AUBCommand.helpText.contains("aub themes"))

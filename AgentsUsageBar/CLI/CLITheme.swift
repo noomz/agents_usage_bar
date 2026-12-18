@@ -12,6 +12,9 @@ public enum CLITheme: String, CaseIterable, Sendable {
     case classic
     case prism
     case arcade
+    case lunar
+    case deck
+    case bonsai
 
     public static let defaultTheme: CLITheme = .compact
 
@@ -28,12 +31,39 @@ public enum CLITheme: String, CaseIterable, Sendable {
         case .classic: return "Original multi-line layout"
         case .prism: return "Spectrum bars with a gradient header"
         case .arcade: return "Pixel robot with tiled quota meters"
+        case .lunar: return "Moonlit peaks and comet trails"
+        case .deck: return "Tape reels and segmented level meters"
+        case .bonsai: return "Flowering branches with petal markers"
         }
+    }
+
+    var introFrames: [String] {
+        let frames: [String]
+        let ink: Int
+        switch self {
+        case .classic, .compact: return []
+        case .prism:
+            return ["▁        ", "▁▂▃      ", "▁▂▃▅     ", "▁▂▃▅▇    ", "▁▂▃▅▇▅▃  ", "▁▂▃▅▇▅▃▂▁"]
+                .map { MeterPalette.gradient($0, color: true) }
+        case .arcade:
+            frames = ["  ▄   ▄  ", " ▄▄█ █▄▄ ", " ▄█████▄ ", "▄█ ▀ ▀ █▄", "▄█ ─ ─ █▄", "▄█ ▀ ▀ █▄"]
+            ink = 121
+        case .lunar:
+            frames = ["·        ", "─·       ", "━─✦      ", "━━─✦     ", " ━━━─✦   ", "   ━━━─✦ "]
+            ink = 189
+        case .deck:
+            frames = ["(+)═══(+)", "(×)═══(×)", "(✳)═══(✳)", "(+)═══(+)", "(×)═══(×)", "(✳)═══(✳)"]
+            ink = 221
+        case .bonsai:
+            frames = ["    ·    ", "    ╽    ", "   ╲┃    ", "   ╲┃╱   ", "  ❀╲┃╱❀  ", "  ✿╲┃╱✿  "]
+            ink = 218
+        }
+        return frames.map { MeterPalette.paint($0, code: ink, color: true) }
     }
 
     public func render(_ report: UsageReport, view: CLIView, color: Bool) -> String {
         switch self {
-        case .compact, .prism, .arcade:
+        case .compact, .prism, .arcade, .lunar, .deck, .bonsai:
             return CompactTextRenderer.render(
                 report, view: view, color: color,
                 width: CompactTextRenderer.terminalWidth(),

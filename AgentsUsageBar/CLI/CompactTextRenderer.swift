@@ -80,7 +80,7 @@ public enum CompactTextRenderer {
         let totals = view == .usage ? headerTotals(report, timeZone: timeZone) : nil
         var out = header(
             totals: totals, summary: severityLine(lines), style: style, color: color,
-            width: width, ruleWidth: min(layout.totalWidth, width ?? layout.totalWidth)
+            width: width, layout: layout
         )
         if providers.isEmpty {
             let message = report.source == .cached
@@ -96,33 +96,68 @@ public enum CompactTextRenderer {
     }
 
     private static func header(
-        totals: String?, summary: String, style: CLITheme, color: Bool, width: Int?, ruleWidth: Int
+        totals: String?, summary: String, style: CLITheme, color: Bool, width: Int?, layout: Layout
     ) -> [String] {
-        let plain = [totals, summary].compactMap { $0 }
-        guard style == .prism || style == .arcade else { return plain }
-        let indent = style == .prism ? 11 : 10
-        let fits = max(totals?.count ?? 0, summary.count) + indent <= (width ?? .max)
-        var lines = plain
-        if style == .prism {
-            if fits {
+        func ink(_ code: Int, _ text: String) -> String {
+            MeterPalette.paint(text, code: code, color: color)
+        }
+        func fits(_ indent: Int) -> Bool {
+            max(totals?.count ?? 0, summary.count) + indent <= (width ?? .max)
+        }
+        var lines = [totals, summary].compactMap { $0 }
+        let mode = totals == nil ? "QUOTA" : "USAGE"
+        let title = totals ?? "Quota windows"
+        let length = min(layout.totalWidth, width ?? layout.totalWidth)
+        switch style {
+        case .compact, .classic: break
+        case .prism:
+            if fits(11) {
                 let logo = MeterPalette.gradient("▁▂▃▅▇▅▃▂▁", color: color)
+                lines = [logo + "  " + ink(87, totals ?? mode), "           " + summary]
+            }
+            lines.append(MeterPalette.gradient(String(repeating: "─", count: length), color: color))
+        case .arcade:
+            if fits(10) {
                 lines = [
-                    logo + "  " + MeterPalette.paint(totals ?? "QUOTA", code: 87, color: color),
-                    String(repeating: " ", count: indent) + summary,
+                    ink(121, " ▄▄███▄▄ ") + " " + ink(221, "AUB  /  " + mode),
+                    ink(121, "█ ▀   ▀ █") + " " + title,
+                    ink(121, " ▀▀███▀▀ ") + " " + summary,
                 ]
             }
-            lines.append(MeterPalette.gradient(String(repeating: "─", count: ruleWidth), color: color))
-        } else {
-            if fits {
-                let title = totals == nil ? "AUB  /  QUOTA" : "AUB  /  USAGE"
+            lines.append(ink(221, String((0..<length).map { $0.isMultiple(of: 2) ? "▀" : "▄" })))
+        case .lunar:
+            if fits(31) {
                 lines = [
-                    MeterPalette.paint(" ▄▄███▄▄ ", code: 121, color: color) + " " + MeterPalette.paint(title, code: 221, color: color),
-                    MeterPalette.paint("█ ▀   ▀ █", code: 121, color: color) + " " + (totals ?? "Quota windows"),
-                    MeterPalette.paint(" ▀▀███▀▀ ", code: 121, color: color) + " " + summary,
+                    ink(189, "    ·    ✦        ") + ink(221, "▄██▄") + ink(189, "    ˚  ") + ink(141, "  A U B   /   " + mode),
+                    ink(105, "      ▂▅▇▅▂    ") + ink(141, "▁▃▅") + ink(221, "▀██▀") + ink(141, "  ▂▄▂  ") + "  " + ink(189, title),
+                    ink(105, "▁▂▄▆████████▆▄▃") + ink(141, "▅███▇▅▄▅▇███▅▂") + "  " + summary,
                 ]
             }
-            let rule = String((0..<ruleWidth).map { $0.isMultiple(of: 2) ? "▀" : "▄" })
-            lines.append(MeterPalette.paint(rule, code: 221, color: color))
+            lines.append(ink(141, String(repeating: "─", count: length)))
+        case .deck:
+            if fits(20) {
+                lines = [
+                    ink(180, "╭───────────────╮") + "   " + ink(221, "▶ PLAY    AUB  /  " + mode),
+                    ink(180, "│ ") + ink(221, "(✳)═══════(✳)") + ink(180, " │") + "   " + title,
+                    ink(180, "╰───┴───────┴───╯") + "   " + summary,
+                ]
+            }
+            let scale = fits(20) && layout.barWidth >= 10 ? layout.deckScale : String(repeating: "─", count: length)
+            lines.append(ink(243, scale))
+        case .bonsai:
+            if fits(21) {
+                lines = [
+                    ink(113, "      ▂▄") + ink(218, "✿") + ink(113, "▄▂   ▂▄▂  ") + "  " + ink(218, "A U B   /   " + mode),
+                    ink(113, "   ▄█") + ink(218, "✿") + ink(113, "███") + ink(180, "╲")
+                        + ink(113, "▅██") + ink(218, "✿") + ink(113, "██▀  ") + "  " + title,
+                    ink(113, "  ▀▀▀▀") + ink(180, "╲━━━╋━━╯     ") + "  " + summary,
+                ]
+            }
+            if fits(21), length >= 24 {
+                lines.append(ink(180, "     ▄▄▄▄╱▄▄▄▄     ") + ink(113, "  ──❧" + String(repeating: "─", count: length - 24)))
+            } else {
+                lines.append(ink(113, String(repeating: "─", count: length)))
+            }
         }
         return lines
     }
@@ -147,9 +182,14 @@ public enum CompactTextRenderer {
             }
         }
 
-        var colorIndex: Int {
+        func colorIndex(for style: CLITheme) -> Int {
             switch self {
-            case .normal: 121
+            case .normal:
+                switch style {
+                case .lunar: 189
+                case .deck, .bonsai: 113
+                default: 121
+                }
             case .warning: 221
             case .critical: 204
             }
@@ -572,12 +612,65 @@ public enum CompactTextRenderer {
             return layout
         }
 
+        var deckScale: String {
+            var ticks = Array(repeating: Character(" "), count: barWidth)
+            ticks[0] = "0"
+            ticks.replaceSubrange((barWidth - 3)..., with: "100")
+            if barWidth >= 18 {
+                for step in 1...3 {
+                    let start = step * barWidth / 4 - 1
+                    ticks.replaceSubrange(start..<(start + 2), with: String(25 * step))
+                }
+            }
+            return String(repeating: " ", count: nameWidth + 3) + String(ticks)
+        }
+
+        private func meter(_ fraction: Double, style: CLITheme, severity: Severity, color: Bool) -> String {
+            func paint(_ text: String, _ code: Int) -> String {
+                MeterPalette.paint(text, code: code, color: color)
+            }
+            func cells(_ symbol: String, _ count: Int, _ code: Int) -> String {
+                paint(String(repeating: symbol, count: count), code)
+            }
+            let n = Int((min(max(fraction, 0), 1) * Double(barWidth)).rounded())
+            let empty = barWidth - n
+            switch style {
+            case .compact, .classic:
+                let blocks = CLIFormat.eighthBar(consumed: fraction, width: barWidth)
+                return CLIFormat.paint(blocks.fill, band: severity.band, color: color)
+                    + CLIFormat.paint(blocks.track, band: .none, color: color)
+            case .prism:
+                let blocks = CLIFormat.eighthBar(consumed: fraction, width: barWidth)
+                return MeterPalette.gradient(blocks.fill, width: barWidth, color: color)
+                    + cells("·", blocks.track.count, 243)
+            case .arcade:
+                return cells("▰", n, severity.colorIndex(for: style)) + cells("▱", empty, 243)
+            case .lunar:
+                let tail = max(0, n - 3)
+                return cells("━", tail, 105) + cells("━", max(0, n - tail - 1), 141)
+                    + (n > 0 ? paint("◆", 189) : "") + cells("┄", empty, 244)
+            case .deck:
+                let green = min(n, barWidth / 2)
+                let amberEnd = min(n, 4 * barWidth / 5)
+                return cells("▮", green, 113) + cells("▮", amberEnd - green, 221)
+                    + cells("▮", n - amberEnd, 204) + cells("·", empty, 244)
+            case .bonsai:
+                var branch = ""
+                for start in stride(from: 0, to: n, by: 5) {
+                    let leaves = start.isMultiple(of: 2) ? "╱╲╱╲" : "╲╱╲╱"
+                    branch += paint(String(leaves.prefix(n - start)), 113)
+                    if n - start >= 5 { branch += paint("✿", 218) }
+                }
+                return branch + cells("·", empty, 244)
+            }
+        }
+
         func render(_ line: Line, color: Bool, style: CLITheme = .compact) -> String {
             switch line {
             case let .problem(name, word):
                 let text = "! \(fitName(name)) \(word)"
                 switch style {
-                case .prism, .arcade: return MeterPalette.paint(text, code: 204, color: color)
+                case .prism, .arcade, .lunar, .deck, .bonsai: return MeterPalette.paint(text, code: 204, color: color)
                 case .compact, .classic: return CLIFormat.paint(text, band: .critical, color: color)
                 }
             case let .row(name, gauge, label, reset, money):
@@ -586,29 +679,16 @@ public enum CompactTextRenderer {
                 case .bar(let fraction):
                     let severity = Severity(fraction)
                     let pct = CLIFormat.percent(fraction)
-                    let bar: String
+                    let bar = meter(fraction, style: style, severity: severity, color: color)
                     let glyph: String
                     let percentage: String
                     if style == .compact {
-                        let blocks = CLIFormat.eighthBar(consumed: fraction, width: barWidth)
                         glyph = CLIFormat.paint(String(severity.glyph), band: severity.band, color: color)
-                        bar = CLIFormat.paint(blocks.fill, band: severity.band, color: color)
-                            + CLIFormat.paint(blocks.track, band: .none, color: color)
                         percentage = pct
                     } else {
-                        let code = severity.colorIndex
+                        let code = severity.colorIndex(for: style)
                         glyph = MeterPalette.paint(String(severity.glyph), code: code, color: color)
                         percentage = MeterPalette.paint(pct, code: code, color: color)
-                        if style == .prism {
-                            let blocks = CLIFormat.eighthBar(consumed: fraction, width: barWidth)
-                            let track = String(repeating: "·", count: blocks.track.count)
-                            bar = MeterPalette.gradient(blocks.fill, width: barWidth, color: color)
-                                + MeterPalette.paint(track, code: 243, color: color)
-                        } else {
-                            let filled = Int((min(max(fraction, 0), 1) * Double(barWidth)).rounded())
-                            bar = MeterPalette.paint(String(repeating: "▰", count: filled), code: code, color: color)
-                                + MeterPalette.paint(String(repeating: "▱", count: barWidth - filled), code: 243, color: color)
-                        }
                     }
                     out = "\(glyph) \(fitName(name)) \(bar) "
                         + String(repeating: " ", count: max(0, 4 - pct.count)) + percentage
@@ -616,7 +696,7 @@ public enum CompactTextRenderer {
                     // Pad outside the ANSI span so the trailing-space trim below reaches it.
                     let renderedText: String
                     switch style {
-                    case .prism, .arcade: renderedText = MeterPalette.paint(text, code: 243, color: color)
+                    case .prism, .arcade, .lunar, .deck, .bonsai: renderedText = MeterPalette.paint(text, code: 243, color: color)
                     case .compact, .classic: renderedText = CLIFormat.paint(text, band: .none, color: color)
                     }
                     out = "  \(fitName(name)) " + renderedText + String(repeating: " ", count: max(0, gaugeWidth - text.count))

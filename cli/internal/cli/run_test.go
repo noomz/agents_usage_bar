@@ -256,7 +256,7 @@ func TestThemeSelection(t *testing.T) {
 	}
 	h := newHarness(t)
 	h.env["AUB_THEME"] = "fancy"
-	if _, errOut, code := h.run("themes"); errOut != "error: AUB_THEME: unknown CLI theme 'fancy'; expected compact|classic|prism|arcade\n" || code != 2 {
+	if _, errOut, code := h.run("themes"); errOut != "error: AUB_THEME: unknown CLI theme 'fancy'; expected compact|classic|prism|arcade|lunar|deck|bonsai\n" || code != 2 {
 		t.Errorf("%q %d", errOut, code)
 	}
 	if _, _, code := h.run("usage", "--json"); code != 0 {
@@ -266,12 +266,12 @@ func TestThemeSelection(t *testing.T) {
 
 func TestThemeListing(t *testing.T) {
 	got := renderThemes(ThemeSelection{domain.ThemeClassic, ThemeFromFlag})
-	want := "  compact  One row per provider with severity glyphs (default)\n● classic  Original multi-line layout\n  prism    Spectrum bars with a gradient header\n  arcade   Pixel robot with tiled quota meters\nactive: classic (from flag)\n"
+	want := "  compact  One row per provider with severity glyphs (default)\n● classic  Original multi-line layout\n  prism    Spectrum bars with a gradient header\n  arcade   Pixel robot with tiled quota meters\n  lunar    Moonlit peaks and comet trails\n  deck     Tape reels and segmented level meters\n  bonsai   Flowering branches with petal markers\nactive: classic (from flag)\n"
 	if got != want {
 		t.Errorf("%q", got)
 	}
 	gotJSON := renderThemesJSON(ThemeSelection{domain.ThemeCompact, ThemeFromEnv})
-	wantJSON := `{"active":"compact","source":"env","themes":[{"default":true,"description":"One row per provider with severity glyphs","name":"compact"},{"default":false,"description":"Original multi-line layout","name":"classic"},{"default":false,"description":"Spectrum bars with a gradient header","name":"prism"},{"default":false,"description":"Pixel robot with tiled quota meters","name":"arcade"}]}` + "\n"
+	wantJSON := `{"active":"compact","source":"env","themes":[{"default":true,"description":"One row per provider with severity glyphs","name":"compact"},{"default":false,"description":"Original multi-line layout","name":"classic"},{"default":false,"description":"Spectrum bars with a gradient header","name":"prism"},{"default":false,"description":"Pixel robot with tiled quota meters","name":"arcade"},{"default":false,"description":"Moonlit peaks and comet trails","name":"lunar"},{"default":false,"description":"Tape reels and segmented level meters","name":"deck"},{"default":false,"description":"Flowering branches with petal markers","name":"bonsai"}]}` + "\n"
 	if gotJSON != wantJSON {
 		t.Error(gotJSON)
 	}
@@ -314,6 +314,9 @@ func TestThemeAnimation(t *testing.T) {
 	}{
 		{"prism", "1", 80, true, nil, 6},
 		{"arcade", "1", 80, true, nil, 6},
+		{"lunar", "1", 80, true, nil, 6},
+		{"deck", "1", 80, true, nil, 6},
+		{"bonsai", "1", 80, true, nil, 6},
 		{"compact", "1", 80, true, nil, 0},
 		{"arcade", "1", 80, false, nil, 0},
 		{"prism", "1", 9, true, nil, 0},

@@ -169,20 +169,23 @@ Settings writes go to the same `aub.*` UserDefaults keys as the GUI. API keys ar
 
 ### CLI themes
 
-Run `aub themes` to see the active theme. The default is `compact`. Try `prism` for gradient bars or `arcade` for a pixel robot and tiled meters.
+Run `aub themes` to see the active theme. The default is `compact`. Use `--theme` to try a different look for one command.
 
 ![Prism and Arcade showing the same sample usage report](docs/cli-themes.png)
+
+![Lunar, Deck and Bonsai showing the same sample usage report](docs/cli-landscapes.png)
 
 ```sh
 aub --theme prism
 aub quota --theme arcade
-AUB_ANIMATE=1 aub --theme arcade
-aub settings set cli-theme prism
+AUB_ANIMATE=1 aub --theme lunar
+aub quota --theme deck
+aub settings set cli-theme bonsai
 ```
 
 `--theme` overrides `AUB_THEME`, which overrides the saved `cli-theme` setting. Set it back with `aub settings set cli-theme compact`.
 
-Prism and Arcade use 256 colors. Set `AUB_ANIMATE=1` to play a short intro in a color terminal. Use `--no-color` or `NO_COLOR` to turn off both color and motion. Piped output and JSON skip the intro.
+Prism, Arcade, Lunar, Deck, and Bonsai use 256 colors. Set `AUB_ANIMATE=1` to play a short intro in a color terminal. Use `--no-color` or `NO_COLOR` to turn off both color and motion. Piped output and JSON skip the intro.
 
 ### Antigravity quota
 
