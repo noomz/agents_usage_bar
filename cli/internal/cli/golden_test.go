@@ -8,7 +8,7 @@ import (
 )
 
 func compact(r UsageReport, view View, color bool, width *int) string {
-	return renderCompact(r, view, color, width, time.UTC, nil)
+	return renderCompactTheme(domain.ThemeCompact, r, view, color, width, time.UTC, nil)
 }
 
 func TestClassicAndJSONGoldens(t *testing.T) {

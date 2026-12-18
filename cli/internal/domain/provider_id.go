@@ -168,16 +168,18 @@ type CLITheme string
 const (
 	ThemeCompact CLITheme = "compact"
 	ThemeClassic CLITheme = "classic"
+	ThemePrism   CLITheme = "prism"
+	ThemeArcade  CLITheme = "arcade"
 )
 
 // AllThemes lists themes in listing order.
-var AllThemes = []CLITheme{ThemeCompact, ThemeClassic}
+var AllThemes = []CLITheme{ThemeCompact, ThemeClassic, ThemePrism, ThemeArcade}
 
 // DefaultTheme applies when nothing selects a theme.
 const DefaultTheme = ThemeCompact
 
 // ThemeNames is the list every theme error names.
-const ThemeNames = "compact|classic"
+const ThemeNames = "compact|classic|prism|arcade"
 
 // NamedTheme is a case-insensitive lookup; the canonical form is lower case.
 func NamedTheme(raw string) (CLITheme, bool) {

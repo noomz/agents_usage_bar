@@ -126,7 +126,7 @@ struct AUBCommandParseTests {
         #expect(AUBCommand.parse(["--theme", "fancy"]) == .failure(.unknownTheme("fancy")))
         #expect(AUBCommand.parse(["--theme"]) == .failure(.missingValue("--theme")))
         #expect(AUBCommand.parse(["--theme=classic"]) == .failure(.unknownCommand("--theme=classic")))
-        #expect(AUBParseError.unknownTheme("x").description == "unknown CLI theme 'x'; expected compact|classic")
+        #expect(AUBParseError.unknownTheme("x").description == "unknown CLI theme 'x'; expected compact|classic|prism|arcade")
     }
 
     @Test("--theme accepted but ignored on settings/install; still validated")

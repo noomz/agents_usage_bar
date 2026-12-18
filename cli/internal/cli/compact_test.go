@@ -46,6 +46,29 @@ func TestHeaderCounts(t *testing.T) {
 	}
 }
 
+func TestPrismAndArcadeRenderers(t *testing.T) {
+	for _, theme := range []domain.CLITheme{domain.ThemePrism, domain.ThemeArcade} {
+		usage := renderCompactTheme(theme, richReport(), ViewUsage, false, nil, time.UTC, nil)
+		if !strings.Contains(usage, "1 at ≥80% · 2 at 50–79% · 1 unavailable") || !strings.Contains(usage, "OpenRouter") || !strings.Contains(usage, "! Grok") {
+			t.Errorf("%s usage omitted report content: %s", theme, usage)
+		}
+		if theme == domain.ThemePrism && (!strings.Contains(usage, "▁▂▃▅▇▅▃▂▁") || !strings.Contains(usage, "█▍")) {
+			t.Errorf("prism accents missing: %s", usage)
+		}
+		if theme == domain.ThemeArcade && (!strings.Contains(usage, "AUB  /  USAGE") || !strings.Contains(usage, "▰")) {
+			t.Errorf("arcade accents missing: %s", usage)
+		}
+		quota := renderCompactTheme(theme, richReport(), ViewQuota, false, nil, time.UTC, nil)
+		if !strings.Contains(quota, "1 at ≥80% · 2 at 50–79% · 1 unavailable") || !strings.Contains(quota, "QUOTA") || strings.Contains(quota, "today ") {
+			t.Errorf("%s quota omitted report content: %s", theme, quota)
+		}
+		colored := renderCompactTheme(theme, richReport(), ViewUsage, true, nil, time.UTC, nil)
+		if !strings.Contains(colored, "\x1b[38;5;204m94%") {
+			t.Errorf("%s ANSI colors missing", theme)
+		}
+	}
+}
+
 func TestRowsFollowKnownOrder(t *testing.T) {
 	text := compact(richReport(), ViewUsage, false, nil)
 	last := -1
@@ -268,7 +291,7 @@ func TestOllamaCloudLabelledMonthly(t *testing.T) {
 }
 
 func TestProviderOrderSetting(t *testing.T) {
-	text := renderCompact(richReport(), ViewUsage, false, nil, time.UTC, []domain.ProviderID{domain.Codex, domain.Grok, domain.Claude})
+	text := renderCompactTheme(domain.ThemeCompact, richReport(), ViewUsage, false, nil, time.UTC, []domain.ProviderID{domain.Codex, domain.Grok, domain.Claude})
 	var got []string
 	for _, l := range lines(text)[2:] {
 		got = append(got, strings.TrimSpace(string([]rune(l)[2:14])))

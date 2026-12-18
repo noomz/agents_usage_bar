@@ -1,9 +1,29 @@
 import Foundation
 import Darwin
 
-/// `compact` CLI theme ("Compact v2"): a two-line header, then one line per
-/// provider showing its most-used window, errors in place, and one `local`
-/// line for local runtimes. Rules: SPEC V7–V22.
+enum MeterPalette {
+    static func paint(_ text: String, code: Int, color: Bool) -> String {
+        guard color, text.contains(where: { !$0.isWhitespace }) else { return text }
+        return "\u{001B}[38;5;\(code)m\(text)\(CLIFormat.ansiReset)"
+    }
+
+    static func gradient(_ text: String, width: Int? = nil, color: Bool) -> String {
+        guard color else { return text }
+        let palette = [87, 81, 75, 105, 141, 177, 212, 211]
+        let cells = Array(text)
+        let span = width ?? cells.count
+        var result = ""
+        var start = 0
+        while start < cells.count {
+            let band = start * palette.count / span
+            let end = min(cells.count, ((band + 1) * span + palette.count - 1) / palette.count)
+            result += paint(String(cells[start..<end]), code: palette[band], color: true)
+            start = end
+        }
+        return result
+    }
+}
+
 public enum CompactTextRenderer {
 
     /// Base column widths; the output width these produce is used when no
@@ -41,7 +61,8 @@ public enum CompactTextRenderer {
         color: Bool,
         width: Int?,
         timeZone: TimeZone = .current,
-        providerOrder: [ProviderID] = []
+        providerOrder: [ProviderID] = [],
+        style: CLITheme = .compact
     ) -> String {
         let providers = ProviderID.ordered(
             report.providers.filter { $0.status != .disabled }, id: \.id, preference: providerOrder
@@ -56,22 +77,54 @@ public enum CompactTextRenderer {
         let local = view == .usage ? localItems(providers.filter(\.isLocal)) : []
 
         let layout = Layout.fit(lines, width: width)
-        var out: [String] = []
-        if view == .usage {
-            out.append(headerTotals(report, timeZone: timeZone))
-        }
-        out.append(severityLine(lines))
+        let totals = view == .usage ? headerTotals(report, timeZone: timeZone) : nil
+        var out = header(
+            totals: totals, summary: severityLine(lines), style: style, color: color,
+            width: width, ruleWidth: min(layout.totalWidth, width ?? layout.totalWidth)
+        )
         if providers.isEmpty {
             let message = report.source == .cached
                 ? "no cached data yet — run aub --live"
                 : "no providers enabled"
             out.append(dim(message, color: color))
         }
-        out.append(contentsOf: lines.map { layout.render($0, color: color) })
+        out.append(contentsOf: lines.map { layout.render($0, color: color, style: style) })
         if !local.isEmpty {
             out.append(contentsOf: localLines(local, width: width ?? layout.totalWidth))
         }
         return out.joined(separator: "\n") + "\n"
+    }
+
+    private static func header(
+        totals: String?, summary: String, style: CLITheme, color: Bool, width: Int?, ruleWidth: Int
+    ) -> [String] {
+        let plain = [totals, summary].compactMap { $0 }
+        guard style == .prism || style == .arcade else { return plain }
+        let indent = style == .prism ? 11 : 10
+        let fits = max(totals?.count ?? 0, summary.count) + indent <= (width ?? .max)
+        var lines = plain
+        if style == .prism {
+            if fits {
+                let logo = MeterPalette.gradient("▁▂▃▅▇▅▃▂▁", color: color)
+                lines = [
+                    logo + "  " + MeterPalette.paint(totals ?? "QUOTA", code: 87, color: color),
+                    String(repeating: " ", count: indent) + summary,
+                ]
+            }
+            lines.append(MeterPalette.gradient(String(repeating: "─", count: ruleWidth), color: color))
+        } else {
+            if fits {
+                let title = totals == nil ? "AUB  /  QUOTA" : "AUB  /  USAGE"
+                lines = [
+                    MeterPalette.paint(" ▄▄███▄▄ ", code: 121, color: color) + " " + MeterPalette.paint(title, code: 221, color: color),
+                    MeterPalette.paint("█ ▀   ▀ █", code: 121, color: color) + " " + (totals ?? "Quota windows"),
+                    MeterPalette.paint(" ▀▀███▀▀ ", code: 121, color: color) + " " + summary,
+                ]
+            }
+            let rule = String((0..<ruleWidth).map { $0.isMultiple(of: 2) ? "▀" : "▄" })
+            lines.append(MeterPalette.paint(rule, code: 221, color: color))
+        }
+        return lines
     }
 
     // MARK: - Line model
@@ -91,6 +144,14 @@ public enum CompactTextRenderer {
             case .critical: "▲"
             case .warning: "△"
             case .normal: " "
+            }
+        }
+
+        var colorIndex: Int {
+            switch self {
+            case .normal: 121
+            case .warning: 221
+            case .critical: 204
             }
         }
 
@@ -511,27 +572,54 @@ public enum CompactTextRenderer {
             return layout
         }
 
-        func render(_ line: Line, color: Bool) -> String {
+        func render(_ line: Line, color: Bool, style: CLITheme = .compact) -> String {
             switch line {
             case let .problem(name, word):
                 let text = "! \(fitName(name)) \(word)"
-                return CLIFormat.paint(text, band: .critical, color: color)
+                switch style {
+                case .prism, .arcade: return MeterPalette.paint(text, code: 204, color: color)
+                case .compact, .classic: return CLIFormat.paint(text, band: .critical, color: color)
+                }
             case let .row(name, gauge, label, reset, money):
                 var out = ""
                 switch gauge {
                 case .bar(let fraction):
                     let severity = Severity(fraction)
-                    let (fill, track) = CLIFormat.eighthBar(consumed: fraction, width: barWidth)
-                    let glyph = CLIFormat.paint(String(severity.glyph), band: severity.band, color: color)
                     let pct = CLIFormat.percent(fraction)
-                    out = "\(glyph) \(fitName(name)) "
-                        + CLIFormat.paint(fill, band: severity.band, color: color)
-                        + CLIFormat.paint(track, band: .none, color: color)
-                        + " " + String(repeating: " ", count: max(0, 4 - pct.count)) + pct
+                    let bar: String
+                    let glyph: String
+                    let percentage: String
+                    if style == .compact {
+                        let blocks = CLIFormat.eighthBar(consumed: fraction, width: barWidth)
+                        glyph = CLIFormat.paint(String(severity.glyph), band: severity.band, color: color)
+                        bar = CLIFormat.paint(blocks.fill, band: severity.band, color: color)
+                            + CLIFormat.paint(blocks.track, band: .none, color: color)
+                        percentage = pct
+                    } else {
+                        let code = severity.colorIndex
+                        glyph = MeterPalette.paint(String(severity.glyph), code: code, color: color)
+                        percentage = MeterPalette.paint(pct, code: code, color: color)
+                        if style == .prism {
+                            let blocks = CLIFormat.eighthBar(consumed: fraction, width: barWidth)
+                            let track = String(repeating: "·", count: blocks.track.count)
+                            bar = MeterPalette.gradient(blocks.fill, width: barWidth, color: color)
+                                + MeterPalette.paint(track, code: 243, color: color)
+                        } else {
+                            let filled = Int((min(max(fraction, 0), 1) * Double(barWidth)).rounded())
+                            bar = MeterPalette.paint(String(repeating: "▰", count: filled), code: code, color: color)
+                                + MeterPalette.paint(String(repeating: "▱", count: barWidth - filled), code: 243, color: color)
+                        }
+                    }
+                    out = "\(glyph) \(fitName(name)) \(bar) "
+                        + String(repeating: " ", count: max(0, 4 - pct.count)) + percentage
                 case .text(let text):
                     // Pad outside the ANSI span so the trailing-space trim below reaches it.
-                    out = "  \(fitName(name)) " + CLIFormat.paint(text, band: .none, color: color)
-                        + String(repeating: " ", count: max(0, gaugeWidth - text.count))
+                    let renderedText: String
+                    switch style {
+                    case .prism, .arcade: renderedText = MeterPalette.paint(text, code: 243, color: color)
+                    case .compact, .classic: renderedText = CLIFormat.paint(text, band: .none, color: color)
+                    }
+                    out = "  \(fitName(name)) " + renderedText + String(repeating: " ", count: max(0, gaugeWidth - text.count))
                 }
                 if labelWidth > 0 { out += " " + CLIFormat.pad(label, to: labelWidth) }
                 if resetWidth > 0 { out += " " + CLIFormat.pad(reset ?? "", to: resetWidth) }

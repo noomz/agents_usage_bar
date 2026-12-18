@@ -10,10 +10,11 @@ public enum CLIView: Sendable, Equatable {
 public enum CLITheme: String, CaseIterable, Sendable {
     case compact
     case classic
+    case prism
+    case arcade
 
     public static let defaultTheme: CLITheme = .compact
 
-    /// `compact|classic` — the list every theme error names.
     public static let expectedNames = allCases.map(\.rawValue).joined(separator: "|")
 
     /// Case-insensitive lookup; canonical form is lowercase.
@@ -25,16 +26,19 @@ public enum CLITheme: String, CaseIterable, Sendable {
         switch self {
         case .compact: return "One row per provider with severity glyphs"
         case .classic: return "Original multi-line layout"
+        case .prism: return "Spectrum bars with a gradient header"
+        case .arcade: return "Pixel robot with tiled quota meters"
         }
     }
 
     public func render(_ report: UsageReport, view: CLIView, color: Bool) -> String {
         switch self {
-        case .compact:
+        case .compact, .prism, .arcade:
             return CompactTextRenderer.render(
                 report, view: view, color: color,
                 width: CompactTextRenderer.terminalWidth(),
-                providerOrder: UserDefaults.standard.aubProviderOrder
+                providerOrder: UserDefaults.standard.aubProviderOrder,
+                style: self
             )
         case .classic:
             switch view {

@@ -21,6 +21,8 @@ struct CLIThemeSelectionTests {
                 == .init(theme: .classic, source: .env))
         #expect(try! resolve(setting: .classic).get() == .init(theme: .classic, source: .setting))
         #expect(try! resolve().get() == .init(theme: .compact, source: .default))
+        #expect(try! resolve(flag: .prism).get().theme == .prism)
+        #expect(try! resolve(env: "ARCADE").get().theme == .arcade)
     }
 
     @Test("empty AUB_THEME counts as unset")
@@ -38,7 +40,7 @@ struct CLIThemeSelectionTests {
         let result = resolve(env: "fancy", setting: .classic)
         #expect(result == .failure(.unknownThemeEnv("fancy")))
         #expect(AUBParseError.unknownThemeEnv("fancy").description
-                == "AUB_THEME: unknown CLI theme 'fancy'; expected compact|classic")
+                == "AUB_THEME: unknown CLI theme 'fancy'; expected compact|classic|prism|arcade")
     }
 
     @Test("lower sources are not read when a higher one wins")
@@ -61,11 +63,13 @@ struct CLIThemeSelectionTests {
 
     @Test("themes text listing")
     func listText() {
-        let text = CLITheme.renderList(active: .init(theme: .classic, source: .env))
+        let text = CLITheme.renderList(active: .init(theme: .prism, source: .env))
         #expect(text == [
             "  compact  One row per provider with severity glyphs (default)",
-            "● classic  Original multi-line layout",
-            "active: classic (from AUB_THEME)",
+            "  classic  Original multi-line layout",
+            "● prism    Spectrum bars with a gradient header",
+            "  arcade   Pixel robot with tiled quota meters",
+            "active: prism (from AUB_THEME)",
             "",
         ].joined(separator: "\n"))
         let byDefault = CLITheme.renderList(active: .init(theme: .compact, source: .default))
@@ -75,13 +79,33 @@ struct CLIThemeSelectionTests {
 
     @Test("themes JSON listing")
     func listJSON() throws {
-        let json = try CLITheme.renderListJSON(active: .init(theme: .classic, source: .env))
-        #expect(json == #"{"active":"classic","source":"env","themes":[{"default":true,"description":"One row per provider with severity glyphs","name":"compact"},{"default":false,"description":"Original multi-line layout","name":"classic"}]}"# + "\n")
+        let json = try CLITheme.renderListJSON(active: .init(theme: .prism, source: .env))
+        #expect(json == #"{"active":"prism","source":"env","themes":[{"default":true,"description":"One row per provider with severity glyphs","name":"compact"},{"default":false,"description":"Original multi-line layout","name":"classic"},{"default":false,"description":"Spectrum bars with a gradient header","name":"prism"},{"default":false,"description":"Pixel robot with tiled quota meters","name":"arcade"}]}"# + "\n")
+    }
+
+    @Test("Prism and Arcade retain report values and hide decoration in narrow headers", arguments: [CLITheme.prism, .arcade])
+    func meterThemes(_ theme: CLITheme) {
+        func render(_ view: CLIView, width: Int = 80, color: Bool = false) -> String {
+            CompactTextRenderer.render(CLIReportFixture.rich(), view: view, color: color, width: width, style: theme)
+        }
+        let usage = render(.usage)
+        let quota = render(.quota)
+        let mark = theme == .prism ? "▁▂▃▅▇▅▃▂▁" : "█ ▀   ▀ █"
+        #expect(usage.contains(mark))
+        #expect(usage.contains(theme == .prism ? "█▊·" : "▰▱"))
+        #expect(usage.contains("94% credits"))
+        #expect(usage.contains("! Grok"))
+        #expect(!usage.contains("\u{001B}"))
+        #expect(quota.contains("QUOTA"))
+        #expect(!quota.contains("today "))
+        #expect(!quota.contains("\u{001B}"))
+        #expect(!render(.usage, width: 40).contains(mark))
+        #expect(render(.usage, color: true).contains("\u{001B}[38;5;204m94%"))
     }
 
     @Test("help text documents --theme and env")
     func help() {
-        #expect(AUBCommand.helpText.contains("  --theme NAME    CLI theme: compact (default) | classic\n"))
+        #expect(AUBCommand.helpText.contains("  --theme NAME    CLI theme: compact (default) | classic | prism | arcade\n"))
         #expect(AUBCommand.helpText.contains("AUB_THEME"))
         #expect(AUBCommand.helpText.contains("NO_COLOR"))
         #expect(AUBCommand.helpText.contains("aub themes"))

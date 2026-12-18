@@ -305,8 +305,32 @@ func (a *App) runUsage(c UsageCmd) (int, error) {
 	if c.QuotaOnly {
 		view = ViewQuota
 	}
-	fmt.Fprint(a.Stdout, a.renderTheme(selection.Theme, report, view, a.shouldColor(c.NoColor), prefs.ProviderOrder))
+	color := a.shouldColor(c.NoColor)
+	animate, _ := a.Env("AUB_ANIMATE")
+	if color && animate == "1" && (selection.Theme == domain.ThemePrism || selection.Theme == domain.ThemeArcade) {
+		if columns, tty := a.Terminal(); tty && columns >= 10 {
+			writeThemeAnimation(a.Stdout, selection.Theme)
+		}
+	}
+	fmt.Fprint(a.Stdout, a.renderTheme(selection.Theme, report, view, color, prefs.ProviderOrder))
 	return 0, nil
+}
+
+func writeThemeAnimation(out io.Writer, theme domain.CLITheme) {
+	frames := []string{"▁        ", "▁▂▃      ", "▁▂▃▅     ", "▁▂▃▅▇    ", "▁▂▃▅▇▅▃  ", "▁▂▃▅▇▅▃▂▁"}
+	if theme == domain.ThemeArcade {
+		frames = []string{"  ▄   ▄  ", " ▄▄█ █▄▄ ", " ▄█████▄ ", "▄█ ▀ ▀ █▄", "▄█ ─ ─ █▄", "▄█ ▀ ▀ █▄"}
+	}
+	for _, frame := range frames {
+		var colored string
+		if theme == domain.ThemePrism {
+			colored = prismText(frame, 9, true)
+		} else {
+			colored = color256(frame, 121, true)
+		}
+		fmt.Fprint(out, colored, "\r")
+		time.Sleep(70 * time.Millisecond)
+	}
 }
 
 func (a *App) renderTheme(theme domain.CLITheme, report UsageReport, view View, color bool, order []domain.ProviderID) string {
@@ -316,7 +340,7 @@ func (a *App) renderTheme(theme domain.CLITheme, report UsageReport, view View, 
 		}
 		return renderClassicQuota(report, color)
 	}
-	return renderCompact(report, view, color, a.terminalWidth(), a.Location, order)
+	return renderCompactTheme(theme, report, view, color, a.terminalWidth(), a.Location, order)
 }
 
 // shouldColor: --no-color, NO_COLOR at any value, and TERM=dumb turn colour off; otherwise a
@@ -441,6 +465,8 @@ type ThemeSelection struct {
 var themeSummaries = map[domain.CLITheme]string{
 	domain.ThemeCompact: "One row per provider with severity glyphs",
 	domain.ThemeClassic: "Original multi-line layout",
+	domain.ThemePrism:   "Spectrum bars with a gradient header",
+	domain.ThemeArcade:  "Pixel robot with tiled quota meters",
 }
 
 // resolveTheme is --theme, then AUB_THEME, then the setting, then compact. Lower sources are

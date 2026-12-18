@@ -92,9 +92,7 @@ type line struct {
 
 func problemLine(name, word string) line { return line{name: name, problem: word} }
 
-// renderCompact is the `compact` theme: a two-line header, one line per provider showing its
-// most-used window, errors in place, and one `local` line.
-func renderCompact(report UsageReport, view View, color bool, width *int, loc *time.Location, order []domain.ProviderID) string {
+func renderCompactTheme(theme domain.CLITheme, report UsageReport, view View, color bool, width *int, loc *time.Location, order []domain.ProviderID) string {
 	visible := make([]ProviderReport, 0, len(report.Providers))
 	for _, p := range report.Providers {
 		if p.Status.Kind != domain.StatusDisabled {
@@ -123,11 +121,11 @@ func renderCompact(report UsageReport, view View, color bool, width *int, loc *t
 	}
 
 	layout := fitLayout(lines, width)
-	var out []string
+	var totals string
 	if view == ViewUsage {
-		out = append(out, headerTotals(report, loc))
+		totals = headerTotals(report, loc)
 	}
-	out = append(out, severityLine(lines))
+	out := themeHeader(theme, totals, severityLine(lines), width, layout.totalWidth(), color)
 	if len(providers) == 0 {
 		message := "no providers enabled"
 		if report.Source == SourceCached {
@@ -136,7 +134,7 @@ func renderCompact(report UsageReport, view View, color bool, width *int, loc *t
 		out = append(out, dim(message, color))
 	}
 	for _, l := range lines {
-		out = append(out, layout.render(l, color))
+		out = append(out, layout.renderTheme(l, color, theme))
 	}
 	if len(local) > 0 {
 		w := layout.totalWidth()
@@ -169,6 +167,69 @@ func severityLine(lines []line) string {
 		}
 	}
 	return fmt.Sprintf("%d at ≥80%% · %d at 50–79%% · %d unavailable", critical, warning, unavailable)
+}
+
+var prismPalette = []int{87, 81, 75, 105, 141, 177, 212, 211}
+
+func color256(text string, index int, enabled bool) string {
+	if !enabled || strings.TrimSpace(text) == "" {
+		return text
+	}
+	return fmt.Sprintf("\x1b[38;5;%dm%s%s", index, text, ansiReset)
+}
+
+func prismText(text string, width int, color bool) string {
+	if !color {
+		return text
+	}
+	cells := []rune(text)
+	var out strings.Builder
+	for start := 0; start < len(cells); {
+		band := start * len(prismPalette) / width
+		end := min(len(cells), ((band+1)*width+len(prismPalette)-1)/len(prismPalette))
+		out.WriteString(color256(string(cells[start:end]), prismPalette[band], true))
+		start = end
+	}
+	return out.String()
+}
+
+func themeHeader(theme domain.CLITheme, totals, summary string, width *int, ruleWidth int, color bool) []string {
+	lines := []string{summary}
+	if totals != "" {
+		lines = []string{totals, summary}
+	}
+	if theme == domain.ThemeCompact {
+		return lines
+	}
+	if width != nil {
+		ruleWidth = min(ruleWidth, *width)
+	}
+	contentWidth := max(chars(totals), chars(summary))
+	if theme == domain.ThemePrism {
+		if width == nil || contentWidth+11 <= *width {
+			if totals == "" {
+				totals = "QUOTA"
+			}
+			lines = []string{prismText("▁▂▃▅▇▅▃▂▁", 9, color) + "  " + color256(totals, 87, color), spaces(11) + summary}
+		}
+		return append(lines, prismText(strings.Repeat("─", ruleWidth), ruleWidth, color))
+	}
+	if width == nil || contentWidth+10 <= *width {
+		title := "AUB  /  USAGE"
+		if totals == "" {
+			title, totals = "AUB  /  QUOTA", "Quota windows"
+		}
+		lines = []string{
+			color256(" ▄▄███▄▄ ", 121, color) + " " + color256(title, 221, color),
+			color256("█ ▀   ▀ █", 121, color) + " " + totals,
+			color256(" ▀▀███▀▀ ", 121, color) + " " + summary,
+		}
+	}
+	rule := strings.Repeat("▀▄", ruleWidth/2)
+	if ruleWidth%2 != 0 {
+		rule += "▀"
+	}
+	return append(lines, color256(rule, 221, color))
 }
 
 // siTokens is `232.4M`; below 1000 the plain count. It rounds before picking the unit so
@@ -705,22 +766,44 @@ func fitLayout(lines []line, width *int) layout {
 	return result
 }
 
-func (l layout) render(row line, color bool) string {
+func (l layout) renderTheme(row line, color bool, theme domain.CLITheme) string {
 	if row.problem != "" {
+		if theme == domain.ThemePrism || theme == domain.ThemeArcade {
+			return color256("! "+l.fitName(row.name)+" "+row.problem, 204, color)
+		}
 		return paint("! "+l.fitName(row.name)+" "+row.problem, domain.BandCritical, color)
 	}
 	var out string
 	if row.gauge.isBar {
 		sev := severityOf(row.gauge.fraction)
-		fill, track := eighthBar(row.gauge.fraction, l.barWidth)
 		pct := percent(row.gauge.fraction)
-		out = paint(sev.glyph(), sev.band(), color) + " " + l.fitName(row.name) + " " +
-			paint(fill, sev.band(), color) + paint(track, domain.BandNone, color) +
-			" " + spaces(4-chars(pct)) + pct
+		var glyph, bar, percentage string
+		if theme == domain.ThemeCompact {
+			fill, track := eighthBar(row.gauge.fraction, l.barWidth)
+			glyph = paint(sev.glyph(), sev.band(), color)
+			bar = paint(fill, sev.band(), color) + paint(track, domain.BandNone, color)
+			percentage = pct
+		} else {
+			index := themeSeverityColor(sev)
+			glyph = color256(sev.glyph(), index, color)
+			percentage = color256(pct, index, color)
+			if theme == domain.ThemePrism {
+				fill, track := eighthBar(row.gauge.fraction, l.barWidth)
+				bar = prismText(fill, l.barWidth, color) + color256(strings.Repeat("·", chars(track)), 243, color)
+			} else {
+				filled := int(math.Round(min(1, max(0, row.gauge.fraction)) * float64(l.barWidth)))
+				bar = color256(strings.Repeat("▰", filled), index, color) + color256(strings.Repeat("▱", l.barWidth-filled), 243, color)
+			}
+		}
+		out = glyph + " " + l.fitName(row.name) + " " + bar + " " + spaces(4-chars(pct)) + percentage
 	} else {
-		// Pad outside the ANSI span so the trailing-space trim below reaches it.
-		out = "  " + l.fitName(row.name) + " " + paint(row.gauge.text, domain.BandNone, color) +
-			spaces(l.gaugeWidth()-chars(row.gauge.text))
+		var text string
+		if theme == domain.ThemeCompact {
+			text = paint(row.gauge.text, domain.BandNone, color)
+		} else {
+			text = color256(row.gauge.text, 243, color)
+		}
+		out = "  " + l.fitName(row.name) + " " + text + spaces(l.gaugeWidth()-chars(row.gauge.text))
 	}
 	if l.labelWidth > 0 {
 		out += " " + pad(row.label, l.labelWidth)
@@ -736,6 +819,17 @@ func (l layout) render(row line, color bool) string {
 		out += "  " + spaces(l.moneyWidth-chars(*row.money)) + *row.money
 	}
 	return trimTrailingSpaces(out)
+}
+
+func themeSeverityColor(s severity) int {
+	switch s {
+	case severityCritical:
+		return 204
+	case severityWarning:
+		return 221
+	default:
+		return 121
+	}
 }
 
 func (l layout) fitName(name string) string {
