@@ -86,9 +86,9 @@ struct CLISettingsTests {
         #expect(try! store.get("cli-theme").get().value == "classic")
         #expect(store.storedCLITheme == .classic)
         let bad = store.set("cli-theme", value: "fancy")
-        #expect(bad == .failure(.invalidValue(key: "cli-theme", value: "fancy", expected: "compact|classic")))
+        #expect(bad == .failure(.invalidValue(key: "cli-theme", value: "fancy", expected: "compact|classic|prism|arcade|lunar|deck|bonsai")))
         if case .failure(let err) = bad {
-            #expect(err.description == "invalid value 'fancy' for cli-theme; expected compact|classic")
+            #expect(err.description == "invalid value 'fancy' for cli-theme; expected compact|classic|prism|arcade|lunar|deck|bonsai")
         }
         defaults.set("garbage", forKey: AUBDefaultsKey.cliTheme)
         #expect(try! store.get("cli-theme").get().value == "compact")

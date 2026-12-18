@@ -190,7 +190,7 @@ Flags:
   --cached        Read the menu-bar cache (default; no live fetch)
   --live          Fetch providers now (slow; ignores the cache)
   --provider ID   Restrict to one provider, or 'all'
-  --theme NAME    CLI theme: compact (default) | classic
+  --theme NAME    CLI theme: compact (default) | classic | prism | arcade | lunar | deck | bonsai
   --prefix PATH   Install symlink into PATH (install only)
   --days N        Stats range length, ending today (default 14)
   --since DATE    Stats range start, yyyy-MM-dd
@@ -199,7 +199,8 @@ Flags:
 
 Environment:
   AUB_THEME       CLI theme when --theme is absent (overrides the cli-theme setting)
-  NO_COLOR        Disable ANSI colors, like --no-color
+  AUB_ANIMATE     Set to 1 for a short theme intro in a color terminal
+  NO_COLOR        Disable ANSI colors and animation, like --no-color
 
 Providers:
   openrouter, claude, codex, antigravity, grok, ollama, lmstudio, lms-llamacpp, llamacpp

@@ -46,6 +46,58 @@ func TestHeaderCounts(t *testing.T) {
 	}
 }
 
+func TestMeterThemes(t *testing.T) {
+	for _, tc := range []struct {
+		theme      domain.CLITheme
+		art, meter string
+	}{
+		{domain.ThemePrism, "▁▂▃▅▇▅▃▂▁", "█▍"},
+		{domain.ThemeArcade, "AUB  /  USAGE", "▰▱"},
+		{domain.ThemeLunar, "▄██▄", "━◆┄"},
+		{domain.ThemeDeck, "(✳)═══════(✳)", "▮▮·"},
+		{domain.ThemeBonsai, "╲━━━╋━━╯", "╱╲╱╲✿"},
+	} {
+		usage := renderCompactTheme(tc.theme, richReport(), ViewUsage, false, nil, time.UTC, nil)
+		for _, part := range []string{tc.art, tc.meter, "94% credits", "! Grok", "1 at ≥80% · 2 at 50–79% · 1 unavailable"} {
+			if !strings.Contains(usage, part) {
+				t.Errorf("%s usage missing %q: %s", tc.theme, part, usage)
+			}
+		}
+		quota := renderCompactTheme(tc.theme, richReport(), ViewQuota, false, nil, time.UTC, nil)
+		if !strings.Contains(quota, "QUOTA") || strings.Contains(quota, "today ") || strings.Contains(usage+quota, "\x1b") {
+			t.Errorf("%s unexpected plain report: %s", tc.theme, quota)
+		}
+		width := 40
+		narrow := renderCompactTheme(tc.theme, richReport(), ViewUsage, false, &width, time.UTC, nil)
+		if strings.Contains(narrow, tc.art) {
+			t.Errorf("%s kept the header art in a narrow terminal", tc.theme)
+		}
+		colored := renderCompactTheme(tc.theme, richReport(), ViewUsage, true, nil, time.UTC, nil)
+		if !strings.Contains(colored, "\x1b[38;5;204m94%") {
+			t.Errorf("%s ANSI colors missing", tc.theme)
+		}
+	}
+}
+
+func TestMeterEndpoints(t *testing.T) {
+	l := fitLayout(nil, nil)
+	for _, tc := range []struct {
+		theme       domain.CLITheme
+		empty, full string
+	}{
+		{domain.ThemeLunar, "┄┄┄┄┄┄┄┄┄┄", "━━━━━━━━━◆"},
+		{domain.ThemeDeck, "··········", "▮▮▮▮▮▮▮▮▮▮"},
+		{domain.ThemeBonsai, "··········", "╱╲╱╲✿╲╱╲╱✿"},
+	} {
+		for i, want := range []string{tc.empty + "   0%", tc.full + " 100%"} {
+			got := l.renderTheme(line{name: "Codex", gauge: barGauge(float64(i))}, false, tc.theme)
+			if !strings.Contains(got, want) {
+				t.Errorf("%s missing %q in %q", tc.theme, want, got)
+			}
+		}
+	}
+}
+
 func TestRowsFollowKnownOrder(t *testing.T) {
 	text := compact(richReport(), ViewUsage, false, nil)
 	last := -1
@@ -268,7 +320,7 @@ func TestOllamaCloudLabelledMonthly(t *testing.T) {
 }
 
 func TestProviderOrderSetting(t *testing.T) {
-	text := renderCompact(richReport(), ViewUsage, false, nil, time.UTC, []domain.ProviderID{domain.Codex, domain.Grok, domain.Claude})
+	text := renderCompactTheme(domain.ThemeCompact, richReport(), ViewUsage, false, nil, time.UTC, []domain.ProviderID{domain.Codex, domain.Grok, domain.Claude})
 	var got []string
 	for _, l := range lines(text)[2:] {
 		got = append(got, strings.TrimSpace(string([]rune(l)[2:14])))

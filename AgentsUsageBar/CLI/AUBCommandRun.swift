@@ -183,6 +183,14 @@ extension AUBCommand {
         let theme = try resolveTheme(flag: opts.theme).theme
         let report = await makeSession().fetch(filter: opts.filter, cached: opts.cached)
         let color = CLIFormat.shouldColor(noColor: opts.noColor)
+        if color, ProcessInfo.processInfo.environment["AUB_ANIMATE"] == "1",
+           let width = CompactTextRenderer.terminalWidth(environment: [:]), width >= 10 {
+            for frame in theme.introFrames {
+                fputs(frame + "\r", stdout)
+                fflush(stdout)
+                try await Task.sleep(for: .milliseconds(70))
+            }
+        }
         fputs(theme.render(report, view: quotaOnly ? .quota : .usage, color: color), stdout)
         return 0
     }

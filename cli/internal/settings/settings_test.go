@@ -86,7 +86,7 @@ func TestRejections(t *testing.T) {
 		{"threshold", "nan", "invalid value 'nan' for threshold; expected number in 0.50…0.95"},
 		{"refresh-interval", "7m", "invalid value '7m' for refresh-interval; expected manual|1m|2m|5m|15m|30m"},
 		{"theme", "neon", "invalid value 'neon' for theme; expected light|dark|auto"},
-		{"cli-theme", "fancy", "invalid value 'fancy' for cli-theme; expected compact|classic"},
+		{"cli-theme", "fancy", "invalid value 'fancy' for cli-theme; expected compact|classic|prism|arcade|lunar|deck|bonsai"},
 		{"pace-warnings", "maybe", "invalid value 'maybe' for pace-warnings; expected true|false"},
 		{"claude-source", "x", "invalid value 'x' for claude-source; expected sessionReads|hook"},
 		{"nope", "1", "unknown key 'nope'. Try `aub settings`."},
