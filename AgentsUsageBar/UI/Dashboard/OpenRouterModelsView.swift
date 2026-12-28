@@ -39,7 +39,7 @@ struct OpenRouterModelsView: View {
             let force = refresh != handledRefresh
             handledRefresh = refresh
             do {
-                let summary = try await loader.breakdown(range: range, utcToday: utcToday, refresh: force)
+                let summary = try await loader.breakdown(range: range, refresh: force)
                 if !Task.isCancelled { state = .loaded(summary) }
             } catch {
                 guard !Task.isCancelled else { return }

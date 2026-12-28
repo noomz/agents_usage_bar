@@ -12,15 +12,20 @@ public actor OpenRouterActivity {
         self.fetch = fetch
     }
 
-    func breakdown(range: StatsRange, utcToday: String, refresh: Bool) async throws -> OpenRouterBreakdown {
-        let response = try await load(refresh: refresh)
-        return OpenRouterBreakdown(response: response, range: range, utcToday: utcToday)
+    func breakdown(range: StatsRange, refresh: Bool) async throws -> OpenRouterBreakdown {
+        let day = utc.today()
+        let response = try await load(day: day, refresh: refresh)
+        return OpenRouterBreakdown(response: response, range: range, utcToday: day)
     }
 
     func load(refresh: Bool = false) async throws -> OpenRouterActivityResponse {
-        let day = utc.today()
+        try await load(day: utc.today(), refresh: refresh)
+    }
+
+    private func load(day: String, refresh: Bool) async throws -> OpenRouterActivityResponse {
         if let pending, pending.day == day { return try await pending.task.value }
         if !refresh, let cached, cached.day == day { return cached.response }
+        cached = nil
         let task = Task { try await fetch() }
         pending = (day, task)
         defer { if pending?.task == task { pending = nil } }

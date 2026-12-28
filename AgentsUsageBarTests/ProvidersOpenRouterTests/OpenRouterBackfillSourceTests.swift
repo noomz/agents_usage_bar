@@ -105,9 +105,13 @@ struct OpenRouterBackfillSourceTests {
 
     private actor Requests {
         var count = 0
+        private var denial: Int?
+
+        func setDenial(_ status: Int?) { denial = status }
+
         func fetch() throws -> OpenRouterActivityResponse {
             count += 1
-            if count == 1 { throw HTTPError(status: 403, message: nil) }
+            if let denial { throw HTTPError(status: denial) }
             return try OpenRouterBackfillSourceTests.decoded()
         }
     }
@@ -116,7 +120,9 @@ struct OpenRouterBackfillSourceTests {
     func cache() async throws {
         let requests = Requests()
         let loader = OpenRouterActivity(clock: SystemClock()) { try await requests.fetch() }
+        await requests.setDenial(403)
         await #expect(throws: HTTPError.self) { try await loader.load() }
+        await requests.setDenial(nil)
         async let first = loader.load()
         async let second = loader.load()
         _ = try await (first, second)
@@ -126,6 +132,29 @@ struct OpenRouterBackfillSourceTests {
         #expect(await requests.count == 3)
     }
 
+    @Test("A denied refresh cannot restore cached activity on a later read", arguments: [401, 403])
+    func revokedAccess(status: Int) async throws {
+        let requests = Requests()
+        let loader = OpenRouterActivity(clock: SystemClock()) { try await requests.fetch() }
+        _ = try await loader.load()
+        await requests.setDenial(status)
+        await #expect(throws: HTTPError(status: status)) { try await loader.load(refresh: true) }
+        await #expect(throws: HTTPError(status: status)) { try await loader.load() }
+    }
+
+    @Test("Manual refresh includes a newly completed UTC day before the next dashboard poll")
+    func refreshAtMidnight() async throws {
+        var now = try #require(ISO8601DateFormatter().date(from: "2026-10-20T23:59:59Z"))
+        let loader = OpenRouterActivity(clock: VirtualClock { now }) { try Self.decoded() }
+        let range = StatsRange(keys: ["2026-10-20"], today: "2026-10-20")
+        let before = try await loader.breakdown(range: range, refresh: false)
+        #expect(before.dates.isEmpty)
+        now.addTimeInterval(1)
+        let after = try await loader.breakdown(range: range, refresh: true)
+        #expect(after.dates == range.keys)
+        #expect(after.totals.credits == Decimal(string: "0.3"))
+    }
+
     @Test("Dashboard and history share one response until UTC midnight")
     func rollover() async throws {
         var now = try #require(ISO8601DateFormatter().date(from: "2026-10-21T23:59:59Z"))
@@ -133,16 +162,15 @@ struct OpenRouterBackfillSourceTests {
         let requests = Requests()
         let loader = OpenRouterActivity(clock: clock) { try await requests.fetch() }
         let history = OpenRouterBackfillSource(clock: clock) { try await loader.load() }
-        await #expect(throws: HTTPError.self) { try await loader.load() }
         let records = try await history.records(for: ["2026-10-20"])
         let range = StatsRange(keys: ["2026-10-20"], today: "2026-10-21")
-        let summary = try await loader.breakdown(range: range, utcToday: range.today, refresh: false)
+        let summary = try await loader.breakdown(range: range, refresh: false)
         #expect(records["2026-10-20"]?.costUSD == Money(summary.totals.credits))
         #expect(summary.models.map(\.id) == ["vendor/model-b", "vendor/model-a"])
-        #expect(await requests.count == 2)
+        #expect(await requests.count == 1)
         now.addTimeInterval(1)
         _ = try await loader.load()
-        #expect(await requests.count == 3)
+        #expect(await requests.count == 2)
     }
 
     @Test("reach is 30 days (V28)")
