@@ -84,8 +84,7 @@ public struct OpenRouterKeyResponse: Decodable, Sendable, Equatable {
 /// Response from `GET /api/v1/activity`: one item per UTC date, model, and endpoint.
 ///
 /// Verified against https://openrouter.ai/openapi.json `ActivityItem` (2026-10-22).
-/// Decoded with `keyDecodingStrategy = .convertFromSnakeCase`. Only the fields backfill
-/// reads are declared.
+/// Detail fields are optional so historical totals remain usable with older responses.
 public struct OpenRouterActivityResponse: Decodable, Sendable, Equatable {
     public let data: [Item]
 
@@ -96,5 +95,32 @@ public struct OpenRouterActivityResponse: Decodable, Sendable, Equatable {
         public let usage: Decimal
         public let promptTokens: Int
         public let completionTokens: Int
+        public let model: String?
+        public let providerName: String?
+        public let requests: Int?
+        public let cachedTokens: Int?
+        public let reasoningTokens: Int?
+        public let byokUsageInference: Decimal?
+
+        private enum CodingKeys: String, CodingKey {
+            case date, usage, promptTokens, completionTokens, model, providerName
+            case requests, cachedTokens, reasoningTokens, byokUsageInference
+        }
+
+        public init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            let raw = try values.decode(String.self, forKey: .date)
+            // Live rows append UTC midnight to the documented day key. Never convert to local time.
+            date = raw.count == 19 && raw.hasSuffix(" 00:00:00") ? String(raw.prefix(10)) : raw
+            usage = try values.decode(Decimal.self, forKey: .usage)
+            promptTokens = try values.decode(Int.self, forKey: .promptTokens)
+            completionTokens = try values.decode(Int.self, forKey: .completionTokens)
+            model = try values.decodeIfPresent(String.self, forKey: .model)
+            providerName = try values.decodeIfPresent(String.self, forKey: .providerName)
+            requests = try values.decodeIfPresent(Int.self, forKey: .requests)
+            cachedTokens = try values.decodeIfPresent(Int.self, forKey: .cachedTokens)
+            reasoningTokens = try values.decodeIfPresent(Int.self, forKey: .reasoningTokens)
+            byokUsageInference = try values.decodeIfPresent(Decimal.self, forKey: .byokUsageInference)
+        }
     }
 }

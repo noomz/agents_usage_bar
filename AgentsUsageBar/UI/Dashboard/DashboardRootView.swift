@@ -34,7 +34,7 @@ struct DashboardRootView: View {
             ContentUnavailableView("Usage history unavailable", systemImage: "exclamationmark.triangle", description: Text(error))
         } else if !model.isLoaded {
             ProgressView()
-        } else if model.days.isEmpty {
+        } else if model.days.isEmpty && !(model.section == .provider(.openrouter) && model.openRouterActivity != nil && model.openRouterEnabled) {
             ContentUnavailableView(
                 "No history yet", systemImage: "chart.bar",
                 description: Text("The app records from first launch; backfill runs in the background."))

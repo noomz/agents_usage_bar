@@ -60,7 +60,8 @@ public final class Dependencies {
         welcomeWindowController: WelcomeWindowController,
         notificationState: any NotificationStateStorage,
         dayKeys: DayKeyOwner,
-        history: HistoryStore? = nil
+        history: HistoryStore? = nil,
+        openRouterActivity: OpenRouterActivity? = nil
     ) {
         self.store = store
         self.scheduler = scheduler
@@ -73,7 +74,8 @@ public final class Dependencies {
         self.notificationState = notificationState
         self.dayKeys = dayKeys
         self.history = history
-        dashboardWindowController = DashboardWindowController(store: store, dayKeys: dayKeys, preferences: preferences)
+        dashboardWindowController = DashboardWindowController(
+            store: store, dayKeys: dayKeys, preferences: preferences, openRouterActivity: openRouterActivity)
     }
 
     // MARK: - Issue #18 — launch-time startup
@@ -289,7 +291,8 @@ public enum AppDependencies {
             welcomeWindowController: welcomeWindowController,
             notificationState: notificationState,
             dayKeys: dayKeys,
-            history: history
+            history: history,
+            openRouterActivity: built.openRouterActivity
         )
     }
 

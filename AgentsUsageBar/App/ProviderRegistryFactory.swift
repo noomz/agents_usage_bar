@@ -27,6 +27,7 @@ public struct ProviderRegistry {
     public let placeholders: [PlaceholderSeed]
     /// Past-day sources for usage history gap-fill (SPEC V28).
     public var backfillSources: [any BackfillSource] = []
+    var openRouterActivity: OpenRouterActivity?
 }
 
 /// Shared composition of the provider registry for the menu-bar app and `aub`.
@@ -48,6 +49,7 @@ public enum ProviderRegistryFactory {
         var registry: [any UsageProvider] = []
         var placeholders: [PlaceholderSeed] = []
         var backfillSources: [any BackfillSource] = []
+        var openRouterActivity: OpenRouterActivity?
         let logger = os.Logger(subsystem: "app.agents-usage-bar", category: "composition")
 
         if config.openrouter.enabled, let apiKey = config.openrouter.apiKey {
@@ -64,9 +66,11 @@ public enum ProviderRegistryFactory {
         if config.openrouter.enabled, let managementKey = config.openrouter.managementKey {
             let activity = OpenRouterEndpoint(baseURL: config.openrouter.apiURL).activity
             let headers = config.openrouter.xTitle.isEmpty ? [:] : ["X-Title": config.openrouter.xTitle]
-            backfillSources.append(OpenRouterBackfillSource(clock: clock) {
+            let loader = OpenRouterActivity(clock: clock) {
                 try await http.get(activity, bearer: managementKey, extraHeaders: headers, as: OpenRouterActivityResponse.self)
-            })
+            }
+            openRouterActivity = loader
+            backfillSources.append(OpenRouterBackfillSource(clock: clock) { try await loader.load() })
         }
         if config.openrouter.enabled, config.openrouter.apiKey == nil {
             placeholders.append(PlaceholderSeed(
@@ -316,7 +320,8 @@ public enum ProviderRegistryFactory {
             placeholders: &placeholders
         )
 
-        return ProviderRegistry(providers: registry, placeholders: placeholders, backfillSources: backfillSources)
+        return ProviderRegistry(providers: registry, placeholders: placeholders, backfillSources: backfillSources,
+                                openRouterActivity: openRouterActivity)
     }
 
     /// Registers `[engine.*]` + the built-in LM Studio llama.cpp row.

@@ -37,7 +37,15 @@ final class DashboardModel {
     private let dayKeys: DayKeyOwner
     let order: [ProviderID]
 
-    init(route: DashboardRoute, reader: HistoryReader, dayKeys: DayKeyOwner, order: [ProviderID]) {
+    let openRouterActivity: OpenRouterActivity?
+    private let preferences: UserPreferencesStore?
+    var openRouterEnabled: Bool { preferences?.providerEnabled[.openrouter] ?? true }
+    private(set) var utcToday = DayKeyOwner(timeZone: .gmt).today()
+
+    init(route: DashboardRoute, reader: HistoryReader, dayKeys: DayKeyOwner, order: [ProviderID],
+         openRouterActivity: OpenRouterActivity? = nil, preferences: UserPreferencesStore? = nil) {
+        self.openRouterActivity = openRouterActivity
+        self.preferences = preferences
         self.reader = reader
         self.dayKeys = dayKeys
         self.order = order
@@ -78,6 +86,7 @@ final class DashboardModel {
     /// previous day was sealed, so everything is read again.
     func reloadOpenDay() async {
         guard isLoaded else { return }
+        utcToday = DayKeyOwner(timeZone: .gmt).today()
         guard dayKeys.today() == today else { return await load() }
         let key = today
         let day = await reader.day(key)
