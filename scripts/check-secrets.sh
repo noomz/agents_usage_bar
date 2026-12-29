@@ -5,7 +5,7 @@
 # Usage: bash scripts/check-secrets.sh
 #
 # Exits 0 if no literal API key and no real email address is found in source files.
-# Exits 1 if any match is found — prints the offending lines first.
+# Exits 1 on matches. Never echo source lines or paths into public CI logs.
 #
 # NOTE: *.toml files are excluded from the scan. The TOML config fixture
 # (AgentsUsageBarTests/ConfigTests/Fixtures/valid.toml) uses a clearly-fake key
@@ -46,7 +46,6 @@ FOUND=0
 
 KEYS=$(scan "$PATTERNS")
 if [ -n "$KEYS" ]; then
-  echo "$KEYS"
   echo "Blocked: literal API key prefix found in source. See SEC-04."
   FOUND=1
 fi
@@ -57,7 +56,6 @@ EMAILS=$(scan "$EMAIL" \
   | sed -E "s/@example\.com$END/<allowed>\1/g; s/@[A-Za-z0-9.-]+\.test$END/<allowed>\1/g" \
   | grep -E "$EMAIL" || true)
 if [ -n "$EMAILS" ]; then
-  echo "$EMAILS"
   echo "Blocked: email address outside example.com, .test, and the allowlist. See SPEC V24."
   FOUND=1
 fi
