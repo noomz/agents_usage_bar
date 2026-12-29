@@ -12,8 +12,14 @@ struct DashboardSidebarView: View {
         List(selection: selection) {
             Label("Overview", systemImage: "square.grid.2x2")
                 .tag(DashboardModel.Section.overview)
-            if !sidebar.providers.isEmpty {
+            let showActivity = model.openRouterActivity != nil && model.openRouterEnabled
+                && !sidebar.providers.contains { $0.id == .openrouter }
+            if !sidebar.providers.isEmpty || showActivity {
                 Section("Providers") {
+                    if showActivity {
+                        Text(ProviderID.openrouter.displayHint).bold()
+                            .tag(DashboardModel.Section.provider(.openrouter))
+                    }
                     ForEach(sidebar.providers, id: \.id) { provider in
                         providerRow(provider)
                             .tag(DashboardModel.Section.provider(provider.id))

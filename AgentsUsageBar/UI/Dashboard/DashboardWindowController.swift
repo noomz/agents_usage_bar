@@ -17,6 +17,7 @@ public final class DashboardWindowController {
     private let dayKeys: DayKeyOwner
     private let reader: HistoryReader
     private let preferences: UserPreferencesStore
+    private let openRouterActivity: OpenRouterActivity?
 
     private var window: NSWindow?
     private var model: DashboardModel?
@@ -26,12 +27,13 @@ public final class DashboardWindowController {
 
     public init(
         store: AggregateStore, dayKeys: DayKeyOwner, preferences: UserPreferencesStore,
-        reader: HistoryReader = HistoryReader()
+        reader: HistoryReader = HistoryReader(), openRouterActivity: OpenRouterActivity? = nil
     ) {
         self.store = store
         self.dayKeys = dayKeys
         self.preferences = preferences
         self.reader = reader
+        self.openRouterActivity = openRouterActivity
     }
 
     deinit {
@@ -50,7 +52,8 @@ public final class DashboardWindowController {
         }
 
         let model = DashboardModel(
-            route: route, reader: reader, dayKeys: dayKeys, order: UserDefaults.standard.aubProviderOrder)
+            route: route, reader: reader, dayKeys: dayKeys, order: UserDefaults.standard.aubProviderOrder,
+            openRouterActivity: openRouterActivity, preferences: preferences)
         let hosting = NSHostingController(
             rootView: DashboardRootView(model: model, store: store, onExport: { [weak self] in self?.export() }))
         hosting.sceneBridgingOptions = [.toolbars]

@@ -38,6 +38,17 @@ struct DashboardProviderDetailView: View {
                     .labelsHidden()
                     .frame(maxWidth: 440)
                     chart(detail)
+                }
+                if id == .openrouter && model.openRouterEnabled {
+                    DashboardSection("Models") {
+                        if let loader = model.openRouterActivity {
+                            OpenRouterModelsView(loader: loader, range: detail.range, utcToday: model.utcToday)
+                        } else {
+                            DashboardNote("Set OPENROUTER_MANAGEMENT_KEY with activity read access and restart the app to see usage by model.")
+                        }
+                    }
+                }
+                if detail.stats.seenDays > 0 {
                     DashboardSection("Usage events") { eventTable(detail) }
                 }
             }

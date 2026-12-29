@@ -17,6 +17,12 @@ struct OpenRouterBackfillSource: BackfillSource {
         self.fetchActivity = fetchActivity
     }
 
+    /// Always fetches: a checked day is never asked for again (V29), so an earlier dashboard
+    /// response that lacks a late-published day would leave a permanent zero.
+    init(clock: any Clock, activity: OpenRouterActivity) {
+        self.init(clock: clock) { try await activity.load(refresh: true) }
+    }
+
     func reachDays() async -> Int? {
         Self.reach
     }
