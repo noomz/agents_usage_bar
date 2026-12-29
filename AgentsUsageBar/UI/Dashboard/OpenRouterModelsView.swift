@@ -101,6 +101,8 @@ struct OpenRouterModelsView: View {
                 Text("\(count(values.requests)) requests · \(values.input.formatted()) in · \(values.output.formatted()) out")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(model.id), \(usd(values.credits)), \(share.formatted(.percent.precision(.fractionLength(0...1)))) of credit spend, \(count(values.requests)) requests, \(values.input.formatted()) in, \(values.output.formatted()) out")
         }
         .padding(10)
         .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
