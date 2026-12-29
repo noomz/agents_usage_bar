@@ -155,13 +155,13 @@ struct OpenRouterBackfillSourceTests {
         #expect(after.totals.credits == Decimal(string: "0.3"))
     }
 
-    @Test("Dashboard and history share one response until UTC midnight")
+    @Test("Dashboard reuses the response history fetched until UTC midnight")
     func rollover() async throws {
         var now = try #require(ISO8601DateFormatter().date(from: "2026-10-21T23:59:59Z"))
         let clock = VirtualClock { now }
         let requests = Requests()
         let loader = OpenRouterActivity(clock: clock) { try await requests.fetch() }
-        let history = OpenRouterBackfillSource(clock: clock) { try await loader.load() }
+        let history = OpenRouterBackfillSource(clock: clock, activity: loader)
         let records = try await history.records(for: ["2026-10-20"])
         let range = StatsRange(keys: ["2026-10-20"], today: "2026-10-21")
         let summary = try await loader.breakdown(range: range, refresh: false)
@@ -171,6 +171,19 @@ struct OpenRouterBackfillSourceTests {
         now.addTimeInterval(1)
         _ = try await loader.load()
         #expect(await requests.count == 2)
+    }
+
+    @Test("History fetches again when the dashboard cached a response before a day was published (V29)")
+    func latePublishedDay() async throws {
+        let requests = Requests()
+        let clock = VirtualClock(fixed: try #require(ISO8601DateFormatter().date(from: "2026-10-21T17:00:00Z")))
+        let loader = OpenRouterActivity(clock: clock) {
+            let response = try await requests.fetch()
+            return await requests.count == 1 ? OpenRouterActivityResponse(data: []) : response
+        }
+        #expect(try await loader.load().data.isEmpty)
+        let history = OpenRouterBackfillSource(clock: clock, activity: loader)
+        #expect(try await history.records(for: ["2026-10-20"])["2026-10-20"]?.tokens == 375)
     }
 
     @Test("reach is 30 days (V28)")

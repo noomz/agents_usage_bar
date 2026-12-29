@@ -70,7 +70,7 @@ public enum ProviderRegistryFactory {
                 try await http.get(activity, bearer: managementKey, extraHeaders: headers, as: OpenRouterActivityResponse.self)
             }
             openRouterActivity = loader
-            backfillSources.append(OpenRouterBackfillSource(clock: clock) { try await loader.load() })
+            backfillSources.append(OpenRouterBackfillSource(clock: clock, activity: loader))
         }
         if config.openrouter.enabled, config.openrouter.apiKey == nil {
             placeholders.append(PlaceholderSeed(
