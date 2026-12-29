@@ -1,7 +1,28 @@
+import shutil
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 from check_app_security import check
 from ci_native import native_tests
+
+
+class SecretScanTests(unittest.TestCase):
+    def test_rejects_matches_without_echoing_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('AgentsUsageBar', 'AgentsUsageBarTests', 'cli', 'scripts', '.github', '.scratch', 'docs'):
+                (root / name).mkdir()
+            scanner = root / 'scripts/check-secrets.sh'
+            shutil.copyfile(Path(__file__).with_name(scanner.name), scanner)
+            for value, expected in [('sk-or-v1-' + 'a' * 64, 1), ('fixture@' + 'example.org', 1),
+                                    ('fixture@example.com', 0)]:
+                (root / 'README.md').write_text('private context: ' + value + '\n')
+                result = subprocess.run(['bash', str(scanner)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, expected)
+                output = result.stdout + result.stderr
+                self.assertFalse(value in output or 'private context' in output, 'scanner echoed source')
 
 
 class NativeTests(unittest.TestCase):
