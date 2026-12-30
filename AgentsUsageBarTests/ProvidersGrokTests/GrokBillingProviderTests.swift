@@ -230,7 +230,7 @@ struct GrokBillingProviderTests {
         #expect(snap.quota == nil)
     }
 
-    @Test func pi_jsonl_ignores_openrouter_and_drm_swap() async throws {
+    @Test func pi_jsonl_ignores_openrouter_and_local_swap() async throws {
         let root = try makeGrokJSONLRoot()
         defer { try? FileManager.default.removeItem(at: root) }
         try writeGrokJSONL(
@@ -238,7 +238,7 @@ struct GrokBillingProviderTests {
             lines: [
                 grokAssistantLine(now: now, provider: "xai", tokens: 1000, cost: "1.25"),
                 grokAssistantLine(now: now, provider: "openrouter", tokens: 500, cost: "9.99"),
-                grokAssistantLine(now: now, provider: "DRM-SWAP", tokens: 33482, cost: "0"),
+                grokAssistantLine(now: now, provider: "LOCAL-SWAP", tokens: 33482, cost: "0"),
             ]
         )
         let provider = GrokBillingProvider(

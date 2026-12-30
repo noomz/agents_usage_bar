@@ -51,7 +51,7 @@ func mixedFixture(t *testing.T, stamp string) string {
 }
 
 func TestDecodeRecord(t *testing.T) {
-	assistant := `{"type":"message","timestamp":"2026-04-22T12:00:00.000Z","message":{"role":"assistant","provider":"DRM-SWAP","model":"qwen3.8-27b","usage":{"input":33189,"output":293,"cacheRead":0,"cacheWrite":0,"reasoning":0,"totalTokens":33482,"cost":{"total":0}}}}`
+	assistant := `{"type":"message","timestamp":"2026-04-22T12:00:00.000Z","message":{"role":"assistant","provider":"LOCAL-SWAP","model":"qwen3.8-27b","usage":{"input":33189,"output":293,"cacheRead":0,"cacheWrite":0,"reasoning":0,"totalTokens":33482,"cost":{"total":0}}}}`
 	cases := []struct {
 		name   string
 		line   string
@@ -60,10 +60,10 @@ func TestDecodeRecord(t *testing.T) {
 		cost   string
 	}{
 		{"assistant prefers totalTokens", assistant, true, 33482, "0"},
-		{"usage entry", `{"type":"usage","id":"u","parentId":null,"timestamp":"2026-04-22T12:00:00.000Z","kind":"cache_warm","provider":"DRM-SWAP","model":"qwen3.8-27b","usage":{"input":100,"output":0,"totalTokens":100,"cost":{"total":0.5}}}`, true, 100, "0.5"},
+		{"usage entry", `{"type":"usage","id":"u","parentId":null,"timestamp":"2026-04-22T12:00:00.000Z","kind":"cache_warm","provider":"LOCAL-SWAP","model":"qwen3.8-27b","usage":{"input":100,"output":0,"totalTokens":100,"cost":{"total":0.5}}}`, true, 100, "0.5"},
 		{"sums parts when no total", `{"type":"message","timestamp":"2026-04-22T12:00:00Z","message":{"role":"assistant","provider":"ollama","model":"m","usage":{"input":10,"output":5,"cacheRead":1,"cacheWrite":2,"reasoning":3}}}`, true, 21, "0"},
 		{"spaced type", `{"type": "usage", "timestamp":"2026-04-22T12:00:00Z","provider":"p","usage":{"totalTokens":1}}`, true, 1, "0"},
-		{"user message", `{"type":"message","timestamp":"2026-04-22T12:00:00Z","message":{"role":"user","provider":"DRM-SWAP"}}`, false, 0, ""},
+		{"user message", `{"type":"message","timestamp":"2026-04-22T12:00:00Z","message":{"role":"user","provider":"LOCAL-SWAP"}}`, false, 0, ""},
 		{"compaction", `{"type":"compaction","timestamp":"2026-04-22T12:00:00Z","usage":{"totalTokens":9}}`, false, 0, ""},
 		{"branch summary", `{"type":"branch_summary","timestamp":"2026-04-22T12:00:00Z","usage":{"totalTokens":9}}`, false, 0, ""},
 		{"malformed", `not-json`, false, 0, ""},
@@ -114,7 +114,7 @@ func TestIsLocal(t *testing.T) {
 		{"lan", "http://192.168.1.9:8080/v1", true},
 		{"lan", "http://169.254.1.1:8080/v1", true},
 		{"lan", "http://nas.local:8080/v1", true},
-		{"DRM-SWAP", "http://drm:8080/v1", true},
+		{"LOCAL-SWAP", "http://local:8080/v1", true},
 		{"v6", "http://[::1]:8080/v1", true},
 		{"v6ll", "http://[fe80::1]/v1", true},
 		{"remote", "https://api.example.com/v1", false},
@@ -136,7 +136,7 @@ func TestIsLocal(t *testing.T) {
 
 func TestLoadCatalog(t *testing.T) {
 	catalog := LoadCatalog([]string{fixtures + "models-local.json"})
-	for id, want := range map[string]bool{"DRM-SWAP": true, "ollama": true, "llama.cpp": true, "openrouter": false, "anthropic": false} {
+	for id, want := range map[string]bool{"LOCAL-SWAP": true, "ollama": true, "llama.cpp": true, "openrouter": false, "anthropic": false} {
 		if catalog[id] != want {
 			t.Errorf("%s: got %v", id, catalog[id])
 		}
@@ -171,8 +171,8 @@ func TestSessionDirs(t *testing.T) {
 func TestFetch(t *testing.T) {
 	home := t.TempDir()
 	writeSession(t, home, "s.jsonl", mixedFixture(t, "2026-04-22T11:00:00.000Z")+
-		`{"type":"usage","timestamp":"2026-04-22T11:00:00Z","kind":"cache_warm","provider":"DRM-SWAP","model":"qwen3.8-27b","usage":{"totalTokens":100,"cost":{"total":0}}}`+"\n"+
-		`{"type":"message","timestamp":"2026-04-21T23:59:59Z","message":{"role":"assistant","provider":"DRM-SWAP","model":"old","usage":{"totalTokens":7}}}`+"\n")
+		`{"type":"usage","timestamp":"2026-04-22T11:00:00Z","kind":"cache_warm","provider":"LOCAL-SWAP","model":"qwen3.8-27b","usage":{"totalTokens":100,"cost":{"total":0}}}`+"\n"+
+		`{"type":"message","timestamp":"2026-04-21T23:59:59Z","message":{"role":"assistant","provider":"LOCAL-SWAP","model":"old","usage":{"totalTokens":7}}}`+"\n")
 	models := filepath.Join(home, ".pi", "agent", "models.json")
 	raw, err := os.ReadFile(fixtures + "models-local.json")
 	if err != nil {
@@ -186,7 +186,7 @@ func TestFetch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if *snap.TokensToday != 33582 || snap.Raw["providers"] != "DRM-SWAP" || snap.Raw["models"] != "qwen3.8-27b" || snap.Raw["filesRead"] != "1" {
+	if *snap.TokensToday != 33582 || snap.Raw["providers"] != "LOCAL-SWAP" || snap.Raw["models"] != "qwen3.8-27b" || snap.Raw["filesRead"] != "1" {
 		t.Fatalf("%v %v", *snap.TokensToday, snap.Raw)
 	}
 	if snap.Quota != nil || status.Kind != domain.StatusOK || snap.ProviderID != domain.PiLocal {

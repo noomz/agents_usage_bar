@@ -421,7 +421,7 @@ func assistantLine(provider string, tokens int, cost string) string {
 }
 
 func TestPiJSONL(t *testing.T) {
-	session := assistantLine("xai", 1000, "1.25") + assistantLine("openrouter", 500, "9.99") + assistantLine("DRM-SWAP", 33482, "0")
+	session := assistantLine("xai", 1000, "1.25") + assistantLine("openrouter", 500, "9.99") + assistantLine("LOCAL-SWAP", 33482, "0")
 	http := &fakeHTTP{byBearer: map[string]any{"k": `{}`, "m": `{"total":{"val":"0"}}`}, post: `{}`}
 	env, home := managementEnv(t, http)
 	writeFile(t, filepath.Join(home, ".pi", "agent", "sessions", "s.jsonl"), session)

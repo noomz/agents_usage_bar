@@ -289,8 +289,8 @@ func TestEngines(t *testing.T) {
 	if overlay.Enabled || *overlay.MatchPath != "/.lmstudio/extensions/backends/" {
 		t.Errorf("%+v", overlay)
 	}
-	custom := ParseEngines(ParseToml("[engine.classifier]\nname = \"DRM classifier\"\nkind = \"llamacpp\"\nport = 8123\n"))
-	if len(custom) != 2 || custom[1].ID != "engine.classifier" || custom[1].DisplayName != "DRM classifier" || *custom[1].Port != 8123 {
+	custom := ParseEngines(ParseToml("[engine.classifier]\nname = \"Local classifier\"\nkind = \"llamacpp\"\nport = 8123\n"))
+	if len(custom) != 2 || custom[1].ID != "engine.classifier" || custom[1].DisplayName != "Local classifier" || *custom[1].Port != 8123 {
 		t.Errorf("%+v", custom)
 	}
 	for name, toml := range map[string]string{

@@ -64,7 +64,7 @@ struct LocalEngineRegistrationTests {
             engines: config.engines + [
                 LocalEngineConfig(
                     id: ProviderID(rawValue: "engine.classifier"),
-                    displayName: "DRM classifier",
+                    displayName: "Local classifier",
                     enabled: true,
                     kind: .llamacpp,
                     matchPath: nil,
@@ -85,7 +85,7 @@ struct LocalEngineRegistrationTests {
         )
         #expect(built.providers.contains(where: { $0.id.rawValue == "engine.classifier" }))
         #expect(built.providers.first(where: { $0.id.rawValue == "engine.classifier" })?.displayName
-            == "DRM classifier")
+            == "Local classifier")
     }
 
     @MainActor

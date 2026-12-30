@@ -26,13 +26,13 @@ struct LocalEngineConfigTests {
     @Test func parse_addsCustomEngine() {
         let toml = TomlReader.parse("""
         [engine.classifier]
-        name = "DRM classifier"
+        name = "Local classifier"
         kind = "llamacpp"
         port = 8123
         """)
         let engines = LocalEngineConfig.parse(from: toml)
         let custom = engines.first { $0.id.rawValue == "engine.classifier" }
-        #expect(custom?.displayName == "DRM classifier")
+        #expect(custom?.displayName == "Local classifier")
         #expect(custom?.port == 8123)
         #expect(custom?.kind == .llamacpp)
         #expect(engines.contains(where: { $0.id == .lmstudioLlamaCpp }))

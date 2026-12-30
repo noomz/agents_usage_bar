@@ -6,17 +6,17 @@ import Testing
 struct PiSessionRecordTests {
 
     @Test func decode_assistant_prefers_totalTokens() {
-        let line = assistantLine(provider: "DRM-SWAP", totalTokens: 33482, input: 33189, output: 293)
+        let line = assistantLine(provider: "LOCAL-SWAP", totalTokens: 33482, input: 33189, output: 293)
         let record = PiSessionRecord.decode(from: line)
         #expect(record != nil)
-        #expect(record?.provider.rawValue == "DRM-SWAP")
+        #expect(record?.provider.rawValue == "LOCAL-SWAP")
         #expect(record?.tokens == 33482)
         #expect(record?.kind == .assistantMessage)
         #expect(record?.costUSD == 0)
     }
 
     @Test func decode_usage_entry() {
-        let line = #"{"type":"usage","id":"u","parentId":null,"timestamp":"2026-04-22T12:00:00.000Z","kind":"cache_warm","provider":"DRM-SWAP","model":"qwen3.8-27b","usage":{"input":100,"output":0,"totalTokens":100,"cost":{"total":0.5}}}"#
+        let line = #"{"type":"usage","id":"u","parentId":null,"timestamp":"2026-04-22T12:00:00.000Z","kind":"cache_warm","provider":"LOCAL-SWAP","model":"qwen3.8-27b","usage":{"input":100,"output":0,"totalTokens":100,"cost":{"total":0.5}}}"#
         let record = PiSessionRecord.decode(from: line)
         #expect(record?.kind == .usageEntry)
         #expect(record?.tokens == 100)
@@ -24,7 +24,7 @@ struct PiSessionRecordTests {
     }
 
     @Test func decode_skips_user_compaction_branch_and_malformed() {
-        #expect(PiSessionRecord.decode(from: #"{"type":"message","timestamp":"2026-04-22T12:00:00Z","message":{"role":"user","provider":"DRM-SWAP"}}"#) == nil)
+        #expect(PiSessionRecord.decode(from: #"{"type":"message","timestamp":"2026-04-22T12:00:00Z","message":{"role":"user","provider":"LOCAL-SWAP"}}"#) == nil)
         #expect(PiSessionRecord.decode(from: #"{"type":"compaction","timestamp":"2026-04-22T12:00:00Z","usage":{"totalTokens":9}}"#) == nil)
         #expect(PiSessionRecord.decode(from: #"{"type":"branch_summary","timestamp":"2026-04-22T12:00:00Z","usage":{"totalTokens":9}}"#) == nil)
         #expect(PiSessionRecord.decode(from: "not-json") == nil)

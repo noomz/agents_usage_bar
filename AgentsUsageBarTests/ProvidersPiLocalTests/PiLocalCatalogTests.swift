@@ -30,7 +30,7 @@ struct PiLocalCatalogTests {
         #expect(PiLocalCatalog.isLocal(id: PiProviderName(rawValue: "lan"), baseUrl: URL(string: "http://192.168.1.9:8080/v1")))
         #expect(PiLocalCatalog.isLocal(id: PiProviderName(rawValue: "lan"), baseUrl: URL(string: "http://169.254.1.1:8080/v1")))
         #expect(PiLocalCatalog.isLocal(id: PiProviderName(rawValue: "lan"), baseUrl: URL(string: "http://nas.local:8080/v1")))
-        #expect(PiLocalCatalog.isLocal(id: PiProviderName(rawValue: "DRM-SWAP"), baseUrl: URL(string: "http://drm:8080/v1")))
+        #expect(PiLocalCatalog.isLocal(id: PiProviderName(rawValue: "LOCAL-SWAP"), baseUrl: URL(string: "http://local:8080/v1")))
         #expect(PiLocalCatalog.isLocal(id: PiProviderName(rawValue: "v6"), baseUrl: URL(string: "http://[::1]:8080/v1")))
         #expect(PiLocalCatalog.isLocal(id: PiProviderName(rawValue: "v6ll"), baseUrl: URL(string: "http://[fe80::1]/v1")))
     }
@@ -46,7 +46,7 @@ struct PiLocalCatalogTests {
             .deletingLastPathComponent()
             .appendingPathComponent("Fixtures/models-local.json")
         let catalog = PiLocalCatalog.load(urls: [url])
-        #expect(catalog.contains(PiProviderName(rawValue: "DRM-SWAP")))
+        #expect(catalog.contains(PiProviderName(rawValue: "LOCAL-SWAP")))
         #expect(catalog.contains(PiProviderName(rawValue: "ollama")))
         #expect(catalog.contains(PiProviderName(rawValue: "llama.cpp")))
         #expect(catalog.contains(PiProviderName(rawValue: "openrouter")) == false)

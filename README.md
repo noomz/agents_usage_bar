@@ -128,7 +128,7 @@ port = 8080                          # Homebrew / vanilla llama-server only
 
 # Add more llama.cpp-compatible engines:
 # [engine.classifier]
-# name = "DRM classifier"
+# name = "Local classifier"
 # kind = "llamacpp"
 # port = 8123
 # # or: match_path = "/path/fragment/in/the/binary"

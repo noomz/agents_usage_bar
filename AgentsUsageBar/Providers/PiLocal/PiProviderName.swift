@@ -1,6 +1,6 @@
 import Foundation
 
-/// Branded Pi `providers` key (`DRM-SWAP`, `llama.cpp`, `ollama`).
+/// Branded Pi `providers` key (`LOCAL-SWAP`, `llama.cpp`, `ollama`).
 struct PiProviderName: Hashable, Sendable, RawRepresentable {
     let rawValue: String
 

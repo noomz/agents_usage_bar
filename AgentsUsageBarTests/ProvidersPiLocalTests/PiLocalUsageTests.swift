@@ -7,13 +7,13 @@ struct PiLocalUsageTests {
 
     @Test func reduce_keeps_today_local_skips_cloud_and_yesterday() {
         let catalog = PiLocalCatalog(names: [
-            PiProviderName(rawValue: "DRM-SWAP"),
+            PiProviderName(rawValue: "LOCAL-SWAP"),
             PiProviderName(rawValue: "llama.cpp"),
         ])
         let todayStart = Date(timeIntervalSince1970: 1_700_000_000)
-        let local = record(provider: "DRM-SWAP", tokens: 33482, at: todayStart.addingTimeInterval(60))
+        let local = record(provider: "LOCAL-SWAP", tokens: 33482, at: todayStart.addingTimeInterval(60))
         let cloud = record(provider: "openrouter", tokens: 20, at: todayStart.addingTimeInterval(120))
-        let yesterday = record(provider: "DRM-SWAP", tokens: 999, at: todayStart.addingTimeInterval(-1))
+        let yesterday = record(provider: "LOCAL-SWAP", tokens: 999, at: todayStart.addingTimeInterval(-1))
         var acc = PiLocalUsage.Acc()
         PiLocalUsage.reduce(
             records: [local, cloud, yesterday],
@@ -22,7 +22,7 @@ struct PiLocalUsageTests {
             into: &acc
         )
         #expect(acc.tokens == 33482)
-        #expect(acc.providers.map(\.rawValue).sorted() == ["DRM-SWAP"])
+        #expect(acc.providers.map(\.rawValue).sorted() == ["LOCAL-SWAP"])
     }
 
     private func record(provider: String, tokens: Int, at timestamp: Date) -> PiSessionRecord {

@@ -1,7 +1,7 @@
 {
   "providers": {
-    "DRM-SWAP": {
-      "baseUrl": "http://drm:8080/v1"
+    "LOCAL-SWAP": {
+      "baseUrl": "http://local:8080/v1"
     },
     "ollama": {
       "baseUrl": "http://localhost:11434/v1"

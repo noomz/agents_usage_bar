@@ -22,7 +22,7 @@ struct PiLocalJSONLProviderTests {
         )
         let snap = try await provider.fetch(now: .now)
         #expect(snap.tokensToday == 33482)
-        #expect(snap.raw["providers"] == "DRM-SWAP")
+        #expect(snap.raw["providers"] == "LOCAL-SWAP")
         #expect(snap.raw["models"] == "qwen3.8-27b")
         #expect(snap.quota == nil)
         #expect(snap.providerID == .piLocal)
@@ -42,11 +42,11 @@ struct PiLocalJSONLProviderTests {
         let now = Date()
         let ts = iso(now)
         let jsonl = """
-        {"type":"message","timestamp":"\(ts)","message":{"role":"assistant","provider":"DRM-SWAP","model":"qwen3.8-27b","usage":{"totalTokens":33482,"cost":{"total":0}}}}
-        {"type":"usage","timestamp":"\(ts)","kind":"cache_warm","provider":"DRM-SWAP","model":"qwen3.8-27b","usage":{"totalTokens":100,"cost":{"total":0}}}
+        {"type":"message","timestamp":"\(ts)","message":{"role":"assistant","provider":"LOCAL-SWAP","model":"qwen3.8-27b","usage":{"totalTokens":33482,"cost":{"total":0}}}}
+        {"type":"usage","timestamp":"\(ts)","kind":"cache_warm","provider":"LOCAL-SWAP","model":"qwen3.8-27b","usage":{"totalTokens":100,"cost":{"total":0}}}
         """.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
         try jsonl.write(to: root.appendingPathComponent("s.jsonl"), atomically: true, encoding: .utf8)
-        let catalog = PiLocalCatalog(names: [PiProviderName(rawValue: "DRM-SWAP")])
+        let catalog = PiLocalCatalog(names: [PiProviderName(rawValue: "LOCAL-SWAP")])
         let provider = PiLocalJSONLProvider(
             scanner: TranscriptDirectoryScanner(),
             reader: PiSessionReader(),
