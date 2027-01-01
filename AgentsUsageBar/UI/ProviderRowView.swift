@@ -65,48 +65,68 @@ public struct ProviderRowView: View {
                 .padding(.top, 3)
 
             VStack(alignment: .leading, spacing: 4) {
-                // Provider name with D-15 tooltip. Passing ""
-                // for the absent case yields no tooltip (SwiftUI suppresses
-                // .help when the argument is empty).
-                Text(state.displayName)
-                    .font(.subheadline.weight(.semibold))
-                    .help(state.snapshot?.tooltipLabel ?? "")
+                // The dashboard button shares only the title lines, so bars and everything
+                // below them use the full row width. Always visible, and disabled rather
+                // than removed without a URL, so every row has the same layout (D-13).
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        // Provider name with D-15 tooltip. Passing ""
+                        // for the absent case yields no tooltip (SwiftUI suppresses
+                        // .help when the argument is empty).
+                        Text(state.displayName)
+                            .font(.subheadline.weight(.semibold))
+                            .help(state.snapshot?.tooltipLabel ?? "")
 
-                // Plan 04-07 — local rows (Ollama / LM Studio / llama.cpp) render
-                // a model-presence secondary line instead of the tokens · USD ·
-                // balance HStack (LOCAL-06 anti-feature: no token tracking for locals).
-                if isLocal {
-                    LocalRowSecondaryView(state: state)
-                        .opacity(isStale || isDegraded ? 0.6 : 1.0)
-                } else if let quotaCaption = state.snapshot?.quotaUsageCaption {
-                    Text(quotaCaption)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .opacity(isStale || isDegraded ? 0.6 : 1.0)
-                } else {
-                    // Token count · USD cost · balance
-                    HStack(spacing: 4) {
-                        Text(tokenText(state.snapshot))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Text("·")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Text(usdText(state.snapshot))
-                            .font(.caption2)
-                            .monospacedDigit()
-                        if let bal = balanceText(state.snapshot), !bal.isEmpty {
-                            Text("·")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                            Text(bal)
+                        // Plan 04-07 — local rows (Ollama / LM Studio / llama.cpp) render
+                        // a model-presence secondary line instead of the tokens · USD ·
+                        // balance HStack (LOCAL-06 anti-feature: no token tracking for locals).
+                        if isLocal {
+                            LocalRowSecondaryView(state: state)
+                                .opacity(isStale || isDegraded ? 0.6 : 1.0)
+                        } else if let quotaCaption = state.snapshot?.quotaUsageCaption {
+                            Text(quotaCaption)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
+                                .opacity(isStale || isDegraded ? 0.6 : 1.0)
+                        } else {
+                            // Token count · USD cost · balance
+                            HStack(spacing: 4) {
+                                Text(tokenText(state.snapshot))
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                Text("·")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                Text(usdText(state.snapshot))
+                                    .font(.caption2)
+                                    .monospacedDigit()
+                                if let bal = balanceText(state.snapshot), !bal.isEmpty {
+                                    Text("·")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                    Text(bal)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                }
+                            }
+                            .opacity(isStale || isDegraded ? 0.6 : 1.0)
                         }
                     }
-                    .opacity(isStale || isDegraded ? 0.6 : 1.0)
+                    Spacer(minLength: 4)
+                    Button {
+                        if let url = dashboardURL { openDashboardURL(url) }
+                    } label: {
+                        Image(systemName: "arrow.up.right.square")
+                            .symbolRenderingMode(.monochrome)
+                            .font(.caption)
+                            .frame(width: 16, height: 16)
+                    }
+                    .buttonStyle(HoverableBorderedButtonStyle())
+                    .disabled(dashboardURL == nil)
+                    .help("Open \(state.displayName) dashboard")
+                    .padding(.top, 2)
                 }
 
                 // Claude's canonical 5h/7d windows share one compact composite bar.
@@ -158,25 +178,6 @@ public struct ProviderRowView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-
-            // Plan 03-07 (UI-11 / D-13) — trailing dashboard button.
-            // Always visible (no hover-reveal) so the affordance is
-            // one-click discoverable; `.disabled(dashboardURL == nil)`
-            // preserves row layout symmetry for providers without a
-            // mapped dashboard URL (local LLMs).
-            Spacer(minLength: 4)
-            Button {
-                if let url = dashboardURL { openDashboardURL(url) }
-            } label: {
-                Image(systemName: "arrow.up.right.square")
-                    .symbolRenderingMode(.monochrome)
-                    .font(.caption)
-                    .frame(width: 16, height: 16)
-            }
-            .buttonStyle(HoverableBorderedButtonStyle())
-            .disabled(dashboardURL == nil)
-            .help("Open \(state.displayName) dashboard")
-            .padding(.top, 2)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
