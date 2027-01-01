@@ -288,6 +288,13 @@ struct DashboardProviderDetailTests {
         #expect(noHistory.usageGapKeys == ["2026-10-25"])
         #expect(noHistory.gapKeys == range.keys)
 
+        let localToday = StatsRange(keys: ["2026-10-23", "2026-10-24"], today: "2026-10-24")
+        let westOfUTC = DashboardProviderDetail(
+            id: .openrouter, days: days, range: localToday,
+            models: OpenRouterBreakdown(response: response, range: localToday, utcToday: "2026-10-25"))
+        #expect(westOfUTC.costPoints.last?.part == .unattributed)
+        #expect(westOfUTC.costPoints.last?.amount == 9)
+
         let otherRange = StatsRange(keys: ["2026-10-24", "2026-10-25"], today: "2026-10-25")
         let stale = DashboardProviderDetail(id: .openrouter, days: days, range: otherRange, models: activity)
         #expect(stale.costPoints.map(\.part) == [.whole, .whole])

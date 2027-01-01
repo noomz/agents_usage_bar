@@ -4,6 +4,7 @@ import SwiftUI
 /// only, so the list never covers today; the row above it shows today's spend.
 struct OpenRouterGlanceSection: View {
     @Environment(\.openRouterActivity) private var loader
+    @Environment(AggregateStore.self) private var store
     let now: Date
 
     @State private var phase = OpenRouterGlanceList.Phase.loading
@@ -13,7 +14,7 @@ struct OpenRouterGlanceSection: View {
 
     private struct LoadKey: Hashable {
         let day: String
-        let slot: Int
+        let tick: Date?
         let attempt: Int
     }
 
@@ -27,14 +28,12 @@ struct OpenRouterGlanceSection: View {
         .task(id: loadKey) { await load() }
     }
 
-    private static let checkInterval: TimeInterval = 5 * 60
-
-    /// Changes at UTC midnight and every few minutes, so an open popover picks up a day
-    /// published late. The loader decides when to fetch and otherwise answers from memory.
+    /// Follows UTC midnight and the app's own refreshes, so Manual mode adds no requests. The
+    /// loader decides when to fetch and otherwise answers from memory.
     private var loadKey: LoadKey {
         LoadKey(
             day: DayKeyOwner(timeZone: .gmt).key(for: now),
-            slot: Int(now.timeIntervalSince1970 / Self.checkInterval),
+            tick: store.lastTick,
             attempt: attempt)
     }
 

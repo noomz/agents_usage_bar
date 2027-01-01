@@ -173,10 +173,11 @@ struct DashboardProviderDetail {
     }
 
     /// A day the activity covers, as the range's costliest models in one fixed order and the
-    /// rest together. Nil when the day has no activity, such as today. It does not need a
-    /// history record: backfill may not have run yet.
+    /// rest together. Nil when the day has no activity, and for today: west of UTC its key can
+    /// name a completed UTC day that lacks the last local hours. It does not need a history
+    /// record: backfill may not have run yet.
     private func modelParts(_ key: String) -> [(part: Part, totals: [OpenRouterBreakdown.Totals])]? {
-        guard !split, let models, let day = models.days[key] else { return nil }
+        guard !split, key != range.today, let models, let day = models.days[key] else { return nil }
         let top = models.models.prefix(Self.maxModelParts).map(\.id)
         let rest = day.filter { !top.contains($0.key) }.map(\.value)
         return top.compactMap { id in day[id].map { (.model(id), [$0]) } }

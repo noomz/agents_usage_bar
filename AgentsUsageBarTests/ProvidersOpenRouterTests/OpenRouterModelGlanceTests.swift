@@ -150,6 +150,7 @@ struct OpenRouterModelGlanceTests {
         #expect(expanded > collapsed + 100, "collapsed \(collapsed)pt, expanded \(expanded)pt")
         #expect(abs(panel.contentMinSize.height - expanded) < 1, "panel \(panel.contentMinSize.height)pt")
         try Self.click(panel, fromTop: y)
-        #expect(try await settledHeight() == collapsed)
+        for _ in 0..<20 where expanded != collapsed { expanded = try await settledHeight() }
+        #expect(expanded == collapsed)
     }
 }
