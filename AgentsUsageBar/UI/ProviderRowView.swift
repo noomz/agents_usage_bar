@@ -154,6 +154,10 @@ public struct ProviderRowView: View {
                     .opacity(isStale || isDegraded ? 0.6 : 1.0)
                 }
 
+                if state.id == .openrouter {
+                    OpenRouterGlanceSection(now: now)
+                }
+
                 // Reset countdown + relative timestamp.
                 //
                 // The countdown belongs to the window the bar draws

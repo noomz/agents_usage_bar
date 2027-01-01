@@ -30,7 +30,17 @@ private struct PopoverTeaserSourceKey: EnvironmentKey {
     static let defaultValue: PopoverTeaserSource? = nil
 }
 
+private struct OpenRouterActivityKey: EnvironmentKey {
+    static let defaultValue: OpenRouterActivity? = nil
+}
+
 extension EnvironmentValues {
+    /// Model usage for the OpenRouter row. Nil means no management key is configured.
+    var openRouterActivity: OpenRouterActivity? {
+        get { self[OpenRouterActivityKey.self] }
+        set { self[OpenRouterActivityKey.self] = newValue }
+    }
+
     /// Where the popover teaser reads history (SPEC V59). Nil hides the teaser.
     var popoverTeaserSource: PopoverTeaserSource? {
         get { self[PopoverTeaserSourceKey.self] }

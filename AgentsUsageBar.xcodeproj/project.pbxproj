@@ -41,6 +41,7 @@
 		AA000001000000000000005A /* ProviderState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000005B /* ProviderState.swift */; };
 		AA000001000000000000006A /* PopoverRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000006B /* PopoverRootView.swift */; };
 		AA1D80000000000000000A0A /* PopoverTeaser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1D80000000000000000A0B /* PopoverTeaser.swift */; };
+		AADD7100000000000000001A /* OpenRouterGlanceSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AADD7100000000000000001B /* OpenRouterGlanceSection.swift */; };
 		AA000001000000000000007A /* ProviderRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000007B /* ProviderRowView.swift */; };
 		AA000001000000000000008A /* FooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000008B /* FooterView.swift */; };
 		AA000001000000000000009A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000009B /* Assets.xcassets */; };
@@ -143,12 +144,14 @@
 		AA040400000000000000002A /* OpenRouterEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040400000000000000002B /* OpenRouterEndpoint.swift */; };
 		AA040400000000000000003A /* OpenRouterResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040400000000000000003B /* OpenRouterResponses.swift */; };
 		AADD5500000000000000005A /* OpenRouterActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AADD5500000000000000005B /* OpenRouterActivity.swift */; };
+		AADD7000000000000000001A /* OpenRouterModelGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AADD7000000000000000001B /* OpenRouterModelGlance.swift */; };
 		AA1D5500000000000000005A /* OpenRouterBackfillSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1D5500000000000000005B /* OpenRouterBackfillSource.swift */; };
 		AA040400000000000000004A /* OpenRouterClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040400000000000000004B /* OpenRouterClient.swift */; };
 		AA040400000000000000005A /* OpenRouterProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040400000000000000005B /* OpenRouterProvider.swift */; };
 		/* Plan 01.04 — Test sources */
 		AA040400000000000000010A /* ResponseDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040400000000000000010B /* ResponseDecodingTests.swift */; };
 		AA1D5500000000000000006A /* OpenRouterBackfillSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1D5500000000000000006B /* OpenRouterBackfillSourceTests.swift */; };
+		AADD7200000000000000001A /* OpenRouterModelGlanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AADD7200000000000000001B /* OpenRouterModelGlanceTests.swift */; };
 		AA040400000000000000011A /* OpenRouterProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040400000000000000011B /* OpenRouterProviderTests.swift */; };
 		AA040400000000000000012A /* BaselineDeltaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA040400000000000000012B /* BaselineDeltaTests.swift */; };
 		/* Plan 01.04 — JSON fixture resources */
@@ -499,6 +502,7 @@
 		AA000001000000000000005B /* ProviderState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderState.swift; sourceTree = "<group>"; };
 		AA000001000000000000006B /* PopoverRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverRootView.swift; sourceTree = "<group>"; };
 		AA1D80000000000000000A0B /* PopoverTeaser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverTeaser.swift; sourceTree = "<group>"; };
+		AADD7100000000000000001B /* OpenRouterGlanceSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterGlanceSection.swift; sourceTree = "<group>"; };
 		AA000001000000000000007B /* ProviderRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderRowView.swift; sourceTree = "<group>"; };
 		AA000001000000000000008B /* FooterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FooterView.swift; sourceTree = "<group>"; };
 		AA000001000000000000009B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -601,12 +605,14 @@
 		AA040400000000000000002B /* OpenRouterEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterEndpoint.swift; sourceTree = "<group>"; };
 		AA040400000000000000003B /* OpenRouterResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterResponses.swift; sourceTree = "<group>"; };
 		AADD5500000000000000005B /* OpenRouterActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterActivity.swift; sourceTree = "<group>"; };
+		AADD7000000000000000001B /* OpenRouterModelGlance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterModelGlance.swift; sourceTree = "<group>"; };
 		AA1D5500000000000000005B /* OpenRouterBackfillSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterBackfillSource.swift; sourceTree = "<group>"; };
 		AA040400000000000000004B /* OpenRouterClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterClient.swift; sourceTree = "<group>"; };
 		AA040400000000000000005B /* OpenRouterProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterProvider.swift; sourceTree = "<group>"; };
 		/* Plan 01.04 — Test file references */
 		AA040400000000000000010B /* ResponseDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseDecodingTests.swift; sourceTree = "<group>"; };
 		AA1D5500000000000000006B /* OpenRouterBackfillSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterBackfillSourceTests.swift; sourceTree = "<group>"; };
+		AADD7200000000000000001B /* OpenRouterModelGlanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterModelGlanceTests.swift; sourceTree = "<group>"; };
 		AA040400000000000000011B /* OpenRouterProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterProviderTests.swift; sourceTree = "<group>"; };
 		AA040400000000000000012B /* BaselineDeltaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaselineDeltaTests.swift; sourceTree = "<group>"; };
 		/* Plan 01.04 — JSON fixture file references */
@@ -1283,6 +1289,7 @@
 				AA040400000000000000003B /* OpenRouterResponses.swift */,
 				AA1D5500000000000000005B /* OpenRouterBackfillSource.swift */,
 				AADD5500000000000000005B /* OpenRouterActivity.swift */,
+				AADD7000000000000000001B /* OpenRouterModelGlance.swift */,
 				AA040400000000000000004B /* OpenRouterClient.swift */,
 				AA040400000000000000005B /* OpenRouterProvider.swift */,
 			);
@@ -1295,6 +1302,7 @@
 			children = (
 				AA040400000000000000010B /* ResponseDecodingTests.swift */,
 				AA1D5500000000000000006B /* OpenRouterBackfillSourceTests.swift */,
+				AADD7200000000000000001B /* OpenRouterModelGlanceTests.swift */,
 				AA040400000000000000011B /* OpenRouterProviderTests.swift */,
 				AA040400000000000000012B /* BaselineDeltaTests.swift */,
 				AA040400000000000000033B /* Fixtures */,
@@ -1427,6 +1435,7 @@
 			children = (
 				AA000001000000000000006B /* PopoverRootView.swift */,
 				AA1D80000000000000000A0B /* PopoverTeaser.swift */,
+				AADD7100000000000000001B /* OpenRouterGlanceSection.swift */,
 				AA000001000000000000007B /* ProviderRowView.swift */,
 				AA000001000000000000008B /* FooterView.swift */,
 				AA060600000000000000005B /* TotalsHeaderView.swift */,
@@ -2058,6 +2067,7 @@
 				AA000001000000000000005A /* ProviderState.swift in Sources */,
 				AA000001000000000000006A /* PopoverRootView.swift in Sources */,
 				AA1D80000000000000000A0A /* PopoverTeaser.swift in Sources */,
+				AADD7100000000000000001A /* OpenRouterGlanceSection.swift in Sources */,
 				AA000001000000000000007A /* ProviderRowView.swift in Sources */,
 				AA000001000000000000008A /* FooterView.swift in Sources */,
 				AA020200000000000000001A /* UsageSnapshot.swift in Sources */,
@@ -2093,6 +2103,7 @@
 				AA040400000000000000003A /* OpenRouterResponses.swift in Sources */,
 				AA1D5500000000000000005A /* OpenRouterBackfillSource.swift in Sources */,
 				AADD5500000000000000005A /* OpenRouterActivity.swift in Sources */,
+				AADD7000000000000000001A /* OpenRouterModelGlance.swift in Sources */,
 				AA040400000000000000004A /* OpenRouterClient.swift in Sources */,
 				AA040400000000000000005A /* OpenRouterProvider.swift in Sources */,
 				AA050500000000000000004A /* NoopCacheStore.swift in Sources */,
@@ -2270,6 +2281,7 @@
 				AA030300000000000000011A /* ConfigStoreTests.swift in Sources */,
 				AA040400000000000000010A /* ResponseDecodingTests.swift in Sources */,
 				AA1D5500000000000000006A /* OpenRouterBackfillSourceTests.swift in Sources */,
+				AADD7200000000000000001A /* OpenRouterModelGlanceTests.swift in Sources */,
 				AA040400000000000000011A /* OpenRouterProviderTests.swift in Sources */,
 				AA040400000000000000012A /* BaselineDeltaTests.swift in Sources */,
 				AA050500000000000000010A /* AggregateStoreTests.swift in Sources */,
