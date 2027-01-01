@@ -85,7 +85,7 @@ struct DashboardProviderDetail {
     init(id: ProviderID, days: [DayFile], range: StatsRange, account: String? = nil, split: Bool = false,
          models: OpenRouterBreakdown? = nil) {
         self.range = range
-        self.models = models
+        self.models = models?.range == range ? models : nil
         let byKey = Dictionary(days.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
         let records = range.keys.map { byKey[$0]?.records.first { $0.provider == id } }
 
@@ -147,8 +147,6 @@ struct DashboardProviderDetail {
     /// part, stacked within its series (V68).
     var costPoints: [CostPoint] {
         zip(range.keys, stats.records).flatMap { key, record -> [CostPoint] in
-            guard let record else { return [] }
-            if self.split { return splitPoints(key, record) }
             if let parts = modelParts(key) {
                 return parts.map {
                     CostPoint(
@@ -157,6 +155,8 @@ struct DashboardProviderDetail {
                         estimated: false, backfilled: false)
                 }
             }
+            guard let record else { return [] }
+            if self.split { return splitPoints(key, record) }
             let split = record.costSplit
             let series: [(Series, Money?)] = [
                 (.spend, stats.hasSpend ? split.spend : nil),
@@ -173,9 +173,10 @@ struct DashboardProviderDetail {
     }
 
     /// A day the activity covers, as the range's costliest models in one fixed order and the
-    /// rest together. Nil when the day has no activity, such as today.
+    /// rest together. Nil when the day has no activity, such as today. It does not need a
+    /// history record: backfill may not have run yet.
     private func modelParts(_ key: String) -> [(part: Part, totals: [OpenRouterBreakdown.Totals])]? {
-        guard let models, let day = models.days[key] else { return nil }
+        guard !split, let models, let day = models.days[key] else { return nil }
         let top = models.models.prefix(Self.maxModelParts).map(\.id)
         let rest = day.filter { !top.contains($0.key) }.map(\.value)
         return top.compactMap { id in day[id].map { (.model(id), [$0]) } }
@@ -206,14 +207,14 @@ struct DashboardProviderDetail {
     /// Known tokens per day; with split on, one point per account part, stacked (V68).
     var tokenPoints: [TokenPoint] {
         zip(range.keys, stats.records).flatMap { key, record -> [TokenPoint] in
-            guard let record else { return [] }
-            let backfilled = record.origin == .backfilled
-            if !split, let parts = modelParts(key) {
+            if let parts = modelParts(key) {
                 return parts.map {
                     TokenPoint(key: key, part: $0.part, tokens: $0.totals.reduce(0) { $0 + $1.input + $1.output },
                                backfilled: false)
                 }
             }
+            guard let record else { return [] }
+            let backfilled = record.origin == .backfilled
             guard split else {
                 return record.tokens.map { [TokenPoint(key: key, part: wholeDay, tokens: $0, backfilled: backfilled)] } ?? []
             }
@@ -264,6 +265,11 @@ struct DashboardProviderDetail {
     /// A recorded day without a value draws nothing, never a band (V64).
     var gapKeys: [String] {
         zip(range.keys, stats.records).compactMap { key, record in record == nil ? key : nil }
+    }
+
+    /// The gaps of the cost and token charts, where activity can fill a day without a record.
+    var usageGapKeys: [String] {
+        gapKeys.filter { models?.days[$0] == nil }
     }
 
     /// The accounts the Accounts tab lists.

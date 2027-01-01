@@ -28,11 +28,11 @@ struct DashboardProviderDetailView: View {
             VStack(alignment: .leading, spacing: 18) {
                 title(detail)
                 DashboardRangeHeader(model: model)
-                if detail.stats.seenDays == 0 {
+                if detail.stats.seenDays == 0, detail.models?.days.isEmpty ?? true {
                     Text("No records for \(id.displayHint) in this range.")
                         .foregroundStyle(.secondary)
                 } else {
-                    tiles(detail)
+                    if detail.stats.seenDays > 0 { tiles(detail) }
                     Picker("View", selection: $tab) {
                         ForEach(Detail.Tab.allCases, id: \.self) { Text(tabTitle($0, detail)).tag($0) }
                     }
@@ -164,6 +164,12 @@ struct DashboardProviderDetailView: View {
         }
     }
 
+    /// What VoiceOver says for a bar segment, whose colour alone names the model or account.
+    private func spoken(_ key: String, _ part: Detail.Part, _ detail: Detail) -> String {
+        let date = DashboardRange.date(forKey: key).formatted(date: .abbreviated, time: .omitted)
+        return part == .whole ? date : "\(date), \(detail.label(part))"
+    }
+
     private func legendName(_ part: Detail.Part, _ detail: Detail) -> String {
         guard case .model(let id) = part, let slash = id.firstIndex(of: "/") else { return detail.label(part) }
         return String(id[id.index(after: slash)...])
@@ -189,8 +195,8 @@ struct DashboardProviderDetailView: View {
         .value("Day", DashboardRange.date(forKey: key), unit: .day)
     }
 
-    private func gapBands(_ detail: Detail) -> some ChartContent {
-        ForEach(detail.gapKeys, id: \.self) { key in
+    private func gapBands(_ keys: [String]) -> some ChartContent {
+        ForEach(keys, id: \.self) { key in
             RectangleMark(x: day(key)).foregroundStyle(.gray.opacity(0.15))
         }
     }
@@ -203,13 +209,15 @@ struct DashboardProviderDetailView: View {
             DashboardNote(detail.account == nil ? "No known cost in this range." : "This account's cost is not reported on its own.")
         } else {
             Chart {
-                gapBands(detail)
+                gapBands(detail.usageGapKeys)
                 ForEach(points) { point in
                     let fill = shade(point.part, detail)
                     BarMark(x: day(point.key), y: .value("Amount", point.amount))
                         .position(by: .value("Series", point.series.rawValue))
                         .foregroundStyle(point.series == .spend ? AnyShapeStyle(fill) : AnyShapeStyle(DashboardPalette.hatch(fill)))
                         .opacity(point.backfilled ? 0.55 : point.estimated ? 0.8 : 1)
+                        .accessibilityLabel(spoken(point.key, point.part, detail))
+                        .accessibilityValue("\(point.amount.formatted(.currency(code: "USD"))) \(point.series.rawValue.lowercased())")
                 }
             }
             .chartXScale(domain: detail.range.chartDomain)
@@ -228,12 +236,12 @@ struct DashboardProviderDetailView: View {
         }
     }
 
-    private static let modelNote = "stacked by model per UTC day, so a day can differ from recorded spend · today splits tomorrow · "
+    private static let modelNote = "stacked by model per UTC day · a day not split yet is your local day, so its first or last hours can overlap a neighbour · grey band = no data"
 
     private func costNote(_ detail: Detail) -> String {
         var parts: [String] = []
         if detail.stats.hasSpend && detail.stats.hasValue { parts.append("solid = spend · hatched = value (~$, never added to spend)") }
-        if detail.models != nil { return Self.modelNote + "grey band = no data" }
+        if detail.models != nil { return Self.modelNote }
         if detail.split { parts.append("stacked by account · unattributed = cost no single account reports") }
         parts.append("lighter = estimated (~$) or backfilled · grey band = no data")
         return parts.joined(separator: " · ")
@@ -243,7 +251,7 @@ struct DashboardProviderDetailView: View {
     private func presenceChart(_ detail: Detail) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Chart {
-                gapBands(detail)
+                gapBands(detail.gapKeys)
                 ForEach(Array(zip(detail.range.keys, detail.stats.records)), id: \.0) { key, record in
                     if record != nil {
                         RectangleMark(x: day(key)).foregroundStyle(color.opacity(0.7))
@@ -264,18 +272,20 @@ struct DashboardProviderDetailView: View {
             DashboardNote(detail.account == nil ? "No token data in this range." : "Tokens are not reported per account here.")
         } else {
             Chart {
-                gapBands(detail)
+                gapBands(detail.usageGapKeys)
                 ForEach(points) { point in
                     BarMark(x: day(point.key), y: .value("Tokens", point.tokens))
                         .foregroundStyle(shade(point.part, detail))
                         .opacity(point.backfilled ? 0.55 : 1)
+                        .accessibilityLabel(spoken(point.key, point.part, detail))
+                        .accessibilityValue("\(point.tokens.formatted()) tokens")
                 }
             }
             .chartXScale(domain: detail.range.chartDomain)
             .frame(height: 260)
             if detail.split { splitLegend(detail, unattributed: points.contains { $0.part == .unattributed }) }
             if detail.models != nil { modelLegend(detail, unsplit: points.contains { $0.part == .unattributed }) }
-            DashboardNote((detail.models != nil ? Self.modelNote : "") + (detail.split ? "stacked by account · unattributed = tokens no single account reports · " : "")
+            DashboardNote(detail.models != nil ? Self.modelNote : (detail.split ? "stacked by account · unattributed = tokens no single account reports · " : "")
                 + "lighter = backfilled · grey band = no data")
         }
     }
@@ -291,7 +301,7 @@ struct DashboardProviderDetailView: View {
                 let bars = detail.quotaBars(window)
                 DashboardSection(window) {
                     Chart {
-                        gapBands(detail)
+                        gapBands(detail.gapKeys)
                         ForEach(bars) { bar in
                             let band = DashboardPalette.band(DashboardQuotaCell.band(peak: bar.peak))
                             let account = bar.account ?? ""
@@ -330,7 +340,7 @@ struct DashboardProviderDetailView: View {
         let accounts = detail.shownAccounts
         return VStack(alignment: .leading, spacing: 12) {
             Chart {
-                gapBands(detail)
+                gapBands(detail.gapKeys)
                 ForEach(accounts) { account in
                     ForEach(Array(zip(detail.range.keys, account.stats.records)), id: \.0) { key, record in
                         if record != nil {

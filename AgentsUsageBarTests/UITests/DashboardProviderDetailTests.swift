@@ -281,5 +281,15 @@ struct DashboardProviderDetailTests {
 
         let plain = DashboardProviderDetail(id: .openrouter, days: days, range: range)
         #expect(plain.costPoints.map(\.part) == [.whole, .whole, .whole])
+
+        let activity = OpenRouterBreakdown(response: response, range: range, utcToday: "2026-10-25")
+        let noHistory = DashboardProviderDetail(id: .openrouter, days: [], range: range, models: activity)
+        #expect(noHistory.costPoints == split.costPoints.dropLast())
+        #expect(noHistory.usageGapKeys == ["2026-10-25"])
+        #expect(noHistory.gapKeys == range.keys)
+
+        let otherRange = StatsRange(keys: ["2026-10-24", "2026-10-25"], today: "2026-10-25")
+        let stale = DashboardProviderDetail(id: .openrouter, days: days, range: otherRange, models: activity)
+        #expect(stale.costPoints.map(\.part) == [.whole, .whole])
     }
 }

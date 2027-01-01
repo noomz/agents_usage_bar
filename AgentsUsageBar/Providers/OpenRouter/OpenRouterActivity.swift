@@ -87,6 +87,8 @@ struct OpenRouterBreakdown {
 
     private static let unknownModel = "Unknown model"
 
+    /// The range asked for, so a view never draws it against another one.
+    let range: StatsRange
     let dates: [String]
     let totals: Totals
     let models: [Model]
@@ -94,6 +96,7 @@ struct OpenRouterBreakdown {
     let days: [String: [String: Totals]]
 
     init(response: OpenRouterActivityResponse, range: StatsRange, utcToday: String) {
+        self.range = range
         let utc = DayKeyOwner(timeZone: .gmt)
         let oldest = utc.key(utcToday, addingDays: -OpenRouterBackfillSource.reach) ?? utcToday
         dates = range.keys.filter { $0 >= oldest && $0 < utcToday }

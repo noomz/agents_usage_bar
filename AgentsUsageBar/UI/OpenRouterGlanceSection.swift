@@ -27,12 +27,14 @@ struct OpenRouterGlanceSection: View {
         .task(id: loadKey) { await load() }
     }
 
-    /// Changes at UTC midnight and every reuse window, so an open popover picks up a day
-    /// published late. The loader answers from memory when nothing is due.
+    private static let checkInterval: TimeInterval = 5 * 60
+
+    /// Changes at UTC midnight and every few minutes, so an open popover picks up a day
+    /// published late. The loader decides when to fetch and otherwise answers from memory.
     private var loadKey: LoadKey {
         LoadKey(
             day: DayKeyOwner(timeZone: .gmt).key(for: now),
-            slot: Int(now.timeIntervalSince1970 / OpenRouterActivity.incompleteReuse),
+            slot: Int(now.timeIntervalSince1970 / Self.checkInterval),
             attempt: attempt)
     }
 
@@ -95,7 +97,10 @@ struct OpenRouterGlanceList: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("OpenRouter models")
-        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+        .accessibilityValue([
+            isExpanded ? "Expanded" : "Collapsed",
+            glance.map { "\(usd($0.total)), \(range.caption)" },
+        ].compactMap { $0 }.joined(separator: ", "))
     }
 
     @ViewBuilder private var content: some View {

@@ -145,6 +145,8 @@ struct OpenRouterModelGlanceTests {
             expanded = try await settledHeight()
             if expanded == collapsed { y += 10 }
         }
+        // The first growth can be the loading message; give the list time to replace it.
+        for _ in 0..<20 where expanded <= collapsed + 100 { expanded = try await settledHeight() }
         #expect(expanded > collapsed + 100, "collapsed \(collapsed)pt, expanded \(expanded)pt")
         #expect(abs(panel.contentMinSize.height - expanded) < 1, "panel \(panel.contentMinSize.height)pt")
         try Self.click(panel, fromTop: y)
