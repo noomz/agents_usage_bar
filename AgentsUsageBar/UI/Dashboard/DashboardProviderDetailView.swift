@@ -11,6 +11,7 @@ struct DashboardProviderDetailView: View {
     let id: ProviderID
     @State private var tab: Detail.Tab = .cost
     @State private var choice: AccountChoice = .all
+    @State private var activity: OpenRouterBreakdown?
 
     /// The account picker: every account, every account split (V68), or one account.
     private enum AccountChoice: Hashable {
@@ -21,7 +22,8 @@ struct DashboardProviderDetailView: View {
     var body: some View {
         let detail = Detail(
             id: id, days: model.days, range: model.range.statsRange(today: model.today),
-            account: { if case .account(let key) = choice { key } else { nil } }(), split: choice == .split)
+            account: { if case .account(let key) = choice { key } else { nil } }(), split: choice == .split,
+            models: id == .openrouter && model.openRouterEnabled ? activity : nil)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 title(detail)
@@ -42,7 +44,7 @@ struct DashboardProviderDetailView: View {
                 if id == .openrouter && model.openRouterEnabled {
                     DashboardSection("Models") {
                         if let loader = model.openRouterActivity {
-                            OpenRouterModelsView(loader: loader, range: detail.range, utcToday: model.utcToday)
+                            OpenRouterModelsView(loader: loader, range: detail.range, utcToday: model.utcToday, loaded: $activity)
                         } else {
                             DashboardNote("Set OPENROUTER_MANAGEMENT_KEY with activity read access and restart the app to see usage by model.")
                         }
@@ -126,7 +128,10 @@ struct DashboardProviderDetailView: View {
     private func shade(_ part: Detail.Part, _ detail: Detail) -> Color {
         switch part {
         case .whole: return color
-        case .unattributed: return .gray
+        case .unattributed: return detail.models == nil ? .gray : .gray.opacity(0.35)
+        case .model(let id):
+            return DashboardPalette.model(detail.modelLegend.firstIndex(of: .model(id)) ?? 0)
+        case .otherModels: return DashboardPalette.otherModels
         case .account(let key):
             return DashboardPalette.shade(color, detail.accounts.firstIndex { $0.key == key } ?? 0, of: detail.accounts.count)
         }
@@ -143,6 +148,25 @@ struct DashboardProviderDetailView: View {
                 }
             }
         }
+    }
+
+    /// Model names are long, so their swatches wrap into columns.
+    private func modelLegend(_ detail: Detail, unsplit: Bool) -> some View {
+        let parts = detail.modelLegend + (unsplit ? [.unattributed] : [])
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), alignment: .leading)], alignment: .leading, spacing: 4) {
+            ForEach(parts, id: \.self) { part in
+                HStack(spacing: 4) {
+                    RoundedRectangle(cornerRadius: 2).fill(shade(part, detail)).frame(width: 10, height: 10)
+                    Text(legendName(part, detail)).font(.caption).lineLimit(1).truncationMode(.middle)
+                }
+                .help(detail.label(part))
+            }
+        }
+    }
+
+    private func legendName(_ part: Detail.Part, _ detail: Detail) -> String {
+        guard case .model(let id) = part, let slash = id.firstIndex(of: "/") else { return detail.label(part) }
+        return String(id[id.index(after: slash)...])
     }
 
     // MARK: - Charts
@@ -199,13 +223,17 @@ struct DashboardProviderDetailView: View {
             }
             .frame(height: 260)
             if detail.split { splitLegend(detail, unattributed: points.contains { $0.part == .unattributed }) }
+            if detail.models != nil { modelLegend(detail, unsplit: points.contains { $0.part == .unattributed }) }
             DashboardNote(costNote(detail))
         }
     }
 
+    private static let modelNote = "stacked by model per UTC day, so a day can differ from recorded spend · today splits tomorrow · "
+
     private func costNote(_ detail: Detail) -> String {
         var parts: [String] = []
         if detail.stats.hasSpend && detail.stats.hasValue { parts.append("solid = spend · hatched = value (~$, never added to spend)") }
+        if detail.models != nil { return Self.modelNote + "grey band = no data" }
         if detail.split { parts.append("stacked by account · unattributed = cost no single account reports") }
         parts.append("lighter = estimated (~$) or backfilled · grey band = no data")
         return parts.joined(separator: " · ")
@@ -246,7 +274,8 @@ struct DashboardProviderDetailView: View {
             .chartXScale(domain: detail.range.chartDomain)
             .frame(height: 260)
             if detail.split { splitLegend(detail, unattributed: points.contains { $0.part == .unattributed }) }
-            DashboardNote((detail.split ? "stacked by account · unattributed = tokens no single account reports · " : "")
+            if detail.models != nil { modelLegend(detail, unsplit: points.contains { $0.part == .unattributed }) }
+            DashboardNote((detail.models != nil ? Self.modelNote : "") + (detail.split ? "stacked by account · unattributed = tokens no single account reports · " : "")
                 + "lighter = backfilled · grey band = no data")
         }
     }

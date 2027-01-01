@@ -70,6 +70,14 @@ enum DashboardPalette {
         }
     }
 
+    /// Hues for stacked models, far enough apart to tell neighbours in one bar.
+    static func model(_ index: Int) -> Color {
+        let hues: [Color] = [.red, .orange, .yellow, .green, .blue]
+        return hues[index % hues.count]
+    }
+
+    static let otherModels = Color(red: 0.58, green: 0.64, blue: 0.72)
+
     /// Shade `index` of `count` of a provider colour for account splits (V68): darkest first,
     /// lightest last, spread from 40% toward black to 60% toward white so neighbours stay apart.
     static func shade(_ color: Color, _ index: Int, of count: Int) -> Color {

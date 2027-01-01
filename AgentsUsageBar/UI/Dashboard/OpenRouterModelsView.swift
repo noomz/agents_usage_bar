@@ -4,6 +4,8 @@ struct OpenRouterModelsView: View {
     let loader: OpenRouterActivity
     let range: StatsRange
     let utcToday: String
+    /// The loaded activity, shared with the charts above so both show the same response.
+    @Binding var loaded: OpenRouterBreakdown?
 
     private enum LoadState {
         case loading
@@ -40,9 +42,13 @@ struct OpenRouterModelsView: View {
             handledRefresh = refresh
             do {
                 let summary = try await loader.breakdown(range: range, refresh: force)
-                if !Task.isCancelled { state = .loaded(summary) }
+                if !Task.isCancelled {
+                    state = .loaded(summary)
+                    loaded = summary
+                }
             } catch {
                 guard !Task.isCancelled else { return }
+                loaded = nil
                 if let http = error as? HTTPError, [401, 403].contains(http.status) {
                     state = .failed("Access denied. Check the management key’s activity read permission.")
                 } else {
