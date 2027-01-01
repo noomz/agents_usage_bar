@@ -27,10 +27,12 @@ struct DashboardProviderDetail {
     }
 
     /// Whose cost or tokens a point is: the whole day, or with split on, one account or the
-    /// rest (V68).
+    /// rest (V68). OpenRouter days split by model instead, where its activity covers them.
     enum Part: Hashable {
         case whole
         case account(String)
+        case model(String)
+        case otherModels
         case unattributed
     }
 
@@ -75,9 +77,15 @@ struct DashboardProviderDetail {
     /// The provider's usage events in range, newest first. With an account selected, the
     /// provider-level events stay and other accounts' events go.
     let events: [UsageEvent]
+    /// OpenRouter activity that splits the day bars by model. Nil leaves them whole.
+    let models: OpenRouterBreakdown?
 
-    init(id: ProviderID, days: [DayFile], range: StatsRange, account: String? = nil, split: Bool = false) {
+    static let maxModelParts = 5
+
+    init(id: ProviderID, days: [DayFile], range: StatsRange, account: String? = nil, split: Bool = false,
+         models: OpenRouterBreakdown? = nil) {
         self.range = range
+        self.models = models?.range == range ? models : nil
         let byKey = Dictionary(days.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
         let records = range.keys.map { byKey[$0]?.records.first { $0.provider == id } }
 
@@ -139,6 +147,14 @@ struct DashboardProviderDetail {
     /// part, stacked within its series (V68).
     var costPoints: [CostPoint] {
         zip(range.keys, stats.records).flatMap { key, record -> [CostPoint] in
+            if let parts = modelParts(key) {
+                return parts.map {
+                    CostPoint(
+                        key: key, series: .spend, part: $0.part,
+                        amount: NSDecimalNumber(decimal: $0.totals.reduce(0) { $0 + $1.credits }).doubleValue,
+                        estimated: false, backfilled: false)
+                }
+            }
             guard let record else { return [] }
             if self.split { return splitPoints(key, record) }
             let split = record.costSplit
@@ -149,11 +165,33 @@ struct DashboardProviderDetail {
             return series.compactMap { series, money in
                 money.map {
                     CostPoint(
-                        key: key, series: series, amount: NSDecimalNumber(decimal: $0.amount).doubleValue,
+                        key: key, series: series, part: wholeDay, amount: NSDecimalNumber(decimal: $0.amount).doubleValue,
                         estimated: split.estimated, backfilled: record.origin == .backfilled)
                 }
             }
         }
+    }
+
+    /// A day the activity covers, as the range's costliest models in one fixed order and the
+    /// rest together. Nil when the day has no activity, and for today: west of UTC its key can
+    /// name a completed UTC day that lacks the last local hours. It does not need a history
+    /// record: backfill may not have run yet.
+    private func modelParts(_ key: String) -> [(part: Part, totals: [OpenRouterBreakdown.Totals])]? {
+        guard !split, key != range.today, let models, let day = models.days[key] else { return nil }
+        let top = models.models.prefix(Self.maxModelParts).map(\.id)
+        let rest = day.filter { !top.contains($0.key) }.map(\.value)
+        return top.compactMap { id in day[id].map { (.model(id), [$0]) } }
+            + (rest.isEmpty ? [] : [(.otherModels, rest)])
+    }
+
+    /// The part of a day drawn as one bar: beside model splits it is marked as not split.
+    private var wholeDay: Part { models == nil ? .whole : .unattributed }
+
+    /// The model parts in the charts' stacking order, for the legend.
+    var modelLegend: [Part] {
+        guard let models else { return [] }
+        return models.models.prefix(Self.maxModelParts).map { .model($0.id) }
+            + (models.models.count > Self.maxModelParts ? [.otherModels] : [])
     }
 
     private func splitPoints(_ key: String, _ record: DayRecord) -> [CostPoint] {
@@ -170,10 +208,16 @@ struct DashboardProviderDetail {
     /// Known tokens per day; with split on, one point per account part, stacked (V68).
     var tokenPoints: [TokenPoint] {
         zip(range.keys, stats.records).flatMap { key, record -> [TokenPoint] in
+            if let parts = modelParts(key) {
+                return parts.map {
+                    TokenPoint(key: key, part: $0.part, tokens: $0.totals.reduce(0) { $0 + $1.input + $1.output },
+                               backfilled: false)
+                }
+            }
             guard let record else { return [] }
             let backfilled = record.origin == .backfilled
             guard split else {
-                return record.tokens.map { [TokenPoint(key: key, tokens: $0, backfilled: backfilled)] } ?? []
+                return record.tokens.map { [TokenPoint(key: key, part: wholeDay, tokens: $0, backfilled: backfilled)] } ?? []
             }
             return record.tokenSegments.map { segment in
                 TokenPoint(key: key, part: segment.account.map(Part.account) ?? .unattributed,
@@ -212,7 +256,9 @@ struct DashboardProviderDetail {
         switch part {
         case .whole: return ""
         case .account(let key): return accounts.first { $0.key == key }?.label ?? key
-        case .unattributed: return "unattributed"
+        case .model(let id): return id
+        case .otherModels: return "other models"
+        case .unattributed: return models == nil ? "unattributed" : "not split by model"
         }
     }
 
@@ -220,6 +266,11 @@ struct DashboardProviderDetail {
     /// A recorded day without a value draws nothing, never a band (V64).
     var gapKeys: [String] {
         zip(range.keys, stats.records).compactMap { key, record in record == nil ? key : nil }
+    }
+
+    /// The gaps of the cost and token charts, where activity can fill a day without a record.
+    var usageGapKeys: [String] {
+        gapKeys.filter { models?.days[$0] == nil }
     }
 
     /// The accounts the Accounts tab lists.

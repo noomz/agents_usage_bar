@@ -161,6 +161,8 @@ struct DashboardOverview {
         switch part {
         case .whole: return provider.displayHint
         case .unattributed: return "\(provider.displayHint) · unattributed"
+        case .model(let id): return "\(provider.displayHint) · \(id)"
+        case .otherModels: return "\(provider.displayHint) · other models"
         case .account(let key):
             let label = splitAccounts[provider]?.first { $0.key == key }?.label ?? key
             return "\(provider.displayHint) · \(label)"

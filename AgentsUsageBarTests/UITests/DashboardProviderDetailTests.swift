@@ -256,4 +256,47 @@ struct DashboardProviderDetailTests {
         let work = DashboardProviderDetail(id: .claude, days: days, range: Self.range, account: "work-demo")
         #expect(work.tokenPoints.map(\.tokens) == [40, 70])
     }
+
+    @Test("OpenRouter days stack the range's top models and the rest; a day without activity stays whole")
+    func splitByModel() throws {
+        let rows = (1...7).map { #"{"date": "2026-10-24", "model": "v/m\#($0)", "usage": \#($0), "prompt_tokens": \#($0), "completion_tokens": 1}"# }
+            + [#"{"date": "2026-10-23", "model": "v/m1", "usage": 0.5, "prompt_tokens": 2, "completion_tokens": 0}"#]
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let response = try decoder.decode(
+            OpenRouterActivityResponse.self, from: Data("{\"data\": [\(rows.joined(separator: ","))]}".utf8))
+        let range = StatsRange(keys: ["2026-10-23", "2026-10-24", "2026-10-25"], today: "2026-10-25")
+        let days = range.keys.map {
+            DayFile(date: $0, timeZone: "UTC", records: [DayRecord(
+                provider: .openrouter, costUSD: Money(9), accounts: [DayAccount(key: "default", label: "default", billingModel: .metered)],
+                origin: .observed)])
+        }
+        let split = DashboardProviderDetail(
+            id: .openrouter, days: days, range: range,
+            models: OpenRouterBreakdown(response: response, range: range, utcToday: "2026-10-25"))
+        #expect(split.modelLegend == ["v/m7", "v/m6", "v/m5", "v/m4", "v/m3"].map { .model($0) } + [.otherModels])
+        #expect(split.costPoints.map(\.part) == [.otherModels] + split.modelLegend + [.unattributed])
+        #expect(split.costPoints.map(\.amount) == [0.5, 7, 6, 5, 4, 3, 3, 9])
+        #expect(split.tokenPoints.map(\.tokens) == [2, 8, 7, 6, 5, 4, 5])
+
+        let plain = DashboardProviderDetail(id: .openrouter, days: days, range: range)
+        #expect(plain.costPoints.map(\.part) == [.whole, .whole, .whole])
+
+        let activity = OpenRouterBreakdown(response: response, range: range, utcToday: "2026-10-25")
+        let noHistory = DashboardProviderDetail(id: .openrouter, days: [], range: range, models: activity)
+        #expect(noHistory.costPoints == split.costPoints.dropLast())
+        #expect(noHistory.usageGapKeys == ["2026-10-25"])
+        #expect(noHistory.gapKeys == range.keys)
+
+        let localToday = StatsRange(keys: ["2026-10-23", "2026-10-24"], today: "2026-10-24")
+        let westOfUTC = DashboardProviderDetail(
+            id: .openrouter, days: days, range: localToday,
+            models: OpenRouterBreakdown(response: response, range: localToday, utcToday: "2026-10-25"))
+        #expect(westOfUTC.costPoints.last?.part == .unattributed)
+        #expect(westOfUTC.costPoints.last?.amount == 9)
+
+        let otherRange = StatsRange(keys: ["2026-10-24", "2026-10-25"], today: "2026-10-25")
+        let stale = DashboardProviderDetail(id: .openrouter, days: days, range: otherRange, models: activity)
+        #expect(stale.costPoints.map(\.part) == [.whole, .whole])
+    }
 }

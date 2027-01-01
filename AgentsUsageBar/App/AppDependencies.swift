@@ -48,6 +48,8 @@ public final class Dependencies {
     public let dayKeys: DayKeyOwner
     /// Usage history writer; seeds `dayKeys` with the newest day file at launch (V4).
     public let history: HistoryStore?
+    /// OpenRouter model usage for the popover and dashboard; nil without a management key.
+    public let openRouterActivity: OpenRouterActivity?
 
     public init(
         store: AggregateStore,
@@ -74,6 +76,7 @@ public final class Dependencies {
         self.notificationState = notificationState
         self.dayKeys = dayKeys
         self.history = history
+        self.openRouterActivity = openRouterActivity
         dashboardWindowController = DashboardWindowController(
             store: store, dayKeys: dayKeys, preferences: preferences, openRouterActivity: openRouterActivity)
     }
