@@ -121,6 +121,9 @@ func percent(fraction float64) string {
 // MoneyStyle is a locale's USD and number format, as ICU renders it.
 type MoneyStyle struct {
 	Prefix, Suffix, Group, Decimal string
+	NegativePrefix                 string // replaces "-" + Prefix, e.g. "$-" in de_CH
+	SecondaryGroup                 int    // width to the left of the final three digits; zero means three
+	MinDigits                      int    // suppress grouping below this length
 }
 
 const (
@@ -131,37 +134,48 @@ const (
 )
 
 var (
-	styleUS      = MoneyStyle{dollar, "", ",", "."}
-	styleForeign = MoneyStyle{usDol, "", ",", "."}
+	styleUS      = MoneyStyle{Prefix: dollar, Group: ",", Decimal: "."}
+	styleForeign = MoneyStyle{Prefix: usDol, Group: ",", Decimal: "."}
+	styleUSDCode = MoneyStyle{Prefix: "USD" + nbsp, Group: ",", Decimal: "."}
+	styleIndia   = MoneyStyle{Prefix: dollar, Group: ",", Decimal: ".", SecondaryGroup: 2}
 )
 
-// moneyStyles holds the formats verified against Foundation. A locale matches by full id, then
-// by language; everything else uses styleForeign, which is ICU's form for most locales.
+// Match a format verified against Foundation by region first, then by language.
+// Unknown regions retain the existing fallback rather than inheriting US English.
 var moneyStyles = map[string]MoneyStyle{
 	"en_US": styleUS,
 	"en":    styleUS,
-	"en_IN": styleUS,
-	"en_AU": {"USD" + nbsp, "", ",", "."},
+	"en_IN": styleIndia,
+	"hi_IN": styleIndia,
+	"en_AU": styleUSDCode,
 	"ja":    styleUS,
-	"de":    {"", nbsp + dollar, ".", ","},
-	"fr":    {"", nbsp + "$US", nnbsp, ","},
-	"ru":    {"", nbsp + dollar, nbsp, ","},
+	"de":    {Suffix: nbsp + dollar, Group: ".", Decimal: ","},
+	"de_CH": {Prefix: dollar + nbsp, NegativePrefix: "$-", Group: "'", Decimal: "."},
+	"de_LI": {Prefix: dollar + nbsp, Group: "'", Decimal: "."},
+	"es_ES": {Suffix: nbsp + usDol, Group: ".", Decimal: ",", MinDigits: 5},
+	"es_MX": styleUSDCode,
+	"es_US": styleUS,
+	"fr":    {Suffix: nbsp + "$US", Group: nnbsp, Decimal: ","},
+	"ru":    {Suffix: nbsp + dollar, Group: nbsp, Decimal: ","},
 }
 
 // StyleForLocale resolves an identifier such as en_TH or en_US.UTF-8.
 func StyleForLocale(id string) MoneyStyle {
-	id = strings.NewReplacer("-", "_").Replace(id)
 	if i := strings.IndexAny(id, ".@"); i >= 0 {
 		id = id[:i]
 	}
 	if id == "" || id == "C" || id == "POSIX" {
 		return styleUS
 	}
-	if s, ok := moneyStyles[id]; ok {
-		return s
+	language, region, _ := strings.Cut(strings.ReplaceAll(id, "-", "_"), "_")
+	language = strings.ToLower(language)
+	if region != "" {
+		region, _, _ = strings.Cut(region, "_")
+		if s, ok := moneyStyles[language+"_"+strings.ToUpper(region)]; ok {
+			return s
+		}
 	}
-	language, _, _ := strings.Cut(id, "_")
-	if s, ok := moneyStyles[language]; ok && language != "en" {
+	if s, ok := moneyStyles[language]; ok && (language != "en" || region == "") {
 		return s
 	}
 	return styleForeign
@@ -192,13 +206,21 @@ func useSystemLocale(goos string) {
 	})
 }
 
-func groupDigits(digits, group string) string {
+func (s MoneyStyle) groupDigits(digits string) string {
+	if len(digits) <= 3 || len(digits) < s.MinDigits {
+		return digits
+	}
+	step := s.SecondaryGroup
+	if step == 0 {
+		step = 3
+	}
 	var b strings.Builder
-	for i, c := range digits {
-		if i > 0 && (len(digits)-i)%3 == 0 {
-			b.WriteString(group)
+	for i := range len(digits) {
+		remaining := len(digits) - i
+		if i > 0 && remaining >= 3 && (remaining-3)%step == 0 {
+			b.WriteString(s.Group)
 		}
-		b.WriteRune(c)
+		b.WriteByte(digits[i])
 	}
 	return b.String()
 }
@@ -206,21 +228,23 @@ func groupDigits(digits, group string) string {
 // usd is a currency amount such as $273.86, rounded half to even like ICU.
 func usd(amount decimal.Decimal) string {
 	negative, integer, fraction := amount.Fixed(2)
-	sign := ""
-	if negative {
-		sign = "-"
-	}
 	s := activeStyle
-	return sign + s.Prefix + groupDigits(integer, s.Group) + s.Decimal + fraction + s.Suffix
+	prefix := s.Prefix
+	if negative {
+		prefix = s.NegativePrefix
+		if prefix == "" {
+			prefix = "-" + s.Prefix
+		}
+	}
+	return prefix + s.groupDigits(integer) + s.Decimal + fraction + s.Suffix
 }
 
 func tokenCount(n int) string {
-	sign := ""
-	if n < 0 {
-		sign = "-"
-		n = -n
+	digits, negative := strings.CutPrefix(strconv.Itoa(n), "-")
+	if negative {
+		return "-" + activeStyle.groupDigits(digits)
 	}
-	return sign + groupDigits(strconv.Itoa(n), activeStyle.Group)
+	return activeStyle.groupDigits(digits)
 }
 
 // terminalColumns is the stdout terminal's width, ok=false when stdout is not a terminal or the
