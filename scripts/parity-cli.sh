@@ -3,6 +3,7 @@
 # parity-cli.sh: byte-for-byte comparison of the Swift `aub` and the Go `aub`.
 #
 #   scripts/parity-cli.sh                 run every case
+#   scripts/parity-cli.sh locales         check number formats with Swift and Go, no app needed
 #   scripts/parity-cli.sh stats           run cases whose name contains "stats"
 #
 # Env:
@@ -31,6 +32,33 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ALLOW="$ROOT/scripts/parity-cli.allow"
 FILTER="${1:-}"
 LINES_PER_DIFF="${PARITY_LINES:-40}"
+
+# Exercise the format styles used by CLIFormat.swift with explicit locales.
+# The installed binaries otherwise share the user's current preferences.
+if [[ "$FILTER" == "locales" ]]; then
+  set -eo pipefail
+  cd "$ROOT/cli"
+  data=internal/cli/testdata/foundation_locales.tsv
+  expected="$(mktemp "${TMPDIR:-/tmp}/aub-locales.XXXXXX")"
+  trap 'rm -f "$expected"' EXIT
+  cut -f1 "$data" | swift -e '
+    import Foundation
+    while let id = readLine() {
+      let locale = Locale(identifier: id)
+      let amounts = ["1234.5", "12345678.5", "-3.5"].map {
+        Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX"))!
+          .formatted(.currency(code: "USD").locale(locale))
+      }
+      let tokens = [1234, 12345, 1_204_331, 12_345_678, -12_345_678].map {
+        $0.formatted(.number.locale(locale))
+      }
+      print(([id] + amounts + tokens).joined(separator: "\t"))
+    }
+  ' > "$expected"
+  diff -u "$data" "$expected"
+  go test -count=1 -run "^TestLocale" ./internal/cli
+  exit 0
+fi
 
 SWIFT_AUB="${SWIFT_AUB:-$(command -v aub || true)}"
 if [[ -z "$SWIFT_AUB" || ! -x "$SWIFT_AUB" ]]; then

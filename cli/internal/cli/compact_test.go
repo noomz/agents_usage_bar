@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -379,6 +380,39 @@ func TestLocaleStyles(t *testing.T) {
 		activeStyle = StyleForLocale(c.locale)
 		if usd(amount) != c.pos || usd(negative) != c.neg || tokenCount(1_204_331) != c.tokens {
 			t.Errorf("%s: %q %q %q", c.locale, usd(amount), usd(negative), tokenCount(1_204_331))
+		}
+	}
+}
+
+// "scripts/parity-cli.sh locales" checks these synthetic fixtures against Foundation
+// without switching the machine's locale. Compare the exact spaces, signs and symbols.
+func TestLocaleGrouping(t *testing.T) {
+	data, err := os.ReadFile("testdata/foundation_locales.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := activeStyle
+	defer func() { activeStyle = previous }()
+	for line := range strings.Lines(string(data)) {
+		id, want, _ := strings.Cut(strings.TrimSuffix(line, "\n"), "\t")
+		activeStyle = StyleForLocale(id)
+		got := strings.Join([]string{
+			usd(*dec("1234.5")), usd(*dec("12345678.5")), usd(*dec("-3.5")),
+			tokenCount(1234), tokenCount(12345), tokenCount(1_204_331),
+			tokenCount(12_345_678), tokenCount(-12_345_678),
+		}, "\t")
+		if got != want {
+			t.Errorf("%s: got %q, want %q", id, got, want)
+		}
+	}
+}
+
+func TestLocaleRegionAliases(t *testing.T) {
+	for id, canonical := range map[string]string{
+		"es_ES.UTF-8": "es_ES", "de-ch": "de_CH", "en-IN@calendar=gregorian": "en_IN",
+	} {
+		if StyleForLocale(id) != StyleForLocale(canonical) {
+			t.Errorf("%s should use %s", id, canonical)
 		}
 	}
 }
